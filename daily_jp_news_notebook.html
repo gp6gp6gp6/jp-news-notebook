@@ -1,0 +1,3265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本新聞每日單字學習筆記｜Daily JP News Notebook</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#FAF8F4',
+            sidebar: '#F3EFE8',
+            stoneBorder: '#E5DFD5',
+            ink: '#1C1917',
+            inkMuted: '#57534E',
+            indigoJp: '#1E3A5F',
+            vermilion: '#C2410C',
+            vermilionSoft: '#FFF7ED',
+            sage: '#15803D',
+            sageSoft: '#F0FDF4'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Noto Sans JP"', '"PingFang TC"', '"Hiragino Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif JP"', '"Noto Serif TC"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF8F4;
+      color: #1C1917;
+      font-feature-settings: "palt" 1;
+    }
+    ruby rt {
+      font-size: 0.56em;
+      color: #78716C;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .hide-furigana ruby rt {
+      visibility: hidden;
+    }
+    .hide-zh .zh-block {
+      display: none;
+    }
+    /* Flashcard 3D flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.35); }
+      70% { box-shadow: 0 0 0 10px rgba(194, 65, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+    }
+    .vocab-highlight-pulse {
+      animation: cardPulse 1.1s ease-out 1;
+      border-color: #C2410C !important;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-sidebar/95 backdrop-blur border-b border-stoneBorder px-4 py-3 flex items-center justify-between no-print">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" type="button" aria-label="開啟資料夾選單" class="p-2 rounded-lg text-ink hover:bg-stone-200/70 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <div class="text-sm font-bold tracking-tight text-indigoJp">日本新聞學習筆記</div>
+        <div id="mobileIssueSubtitle" class="text-xs text-inkMuted">2026-12-06 · Vol. 01</div>
+      </div>
+    </div>
+    <button id="mobileQuickReviewBtn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-indigoJp text-white hover:bg-indigoJp/90 transition">
+      翻卡複習
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/35 z-40 hidden lg:hidden no-print"></div>
+
+  <!-- Left Folder Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-sidebar border-r border-stoneBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-stoneBorder flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigoJp text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+          日
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-ink tracking-wide">日本新聞學習筆記</h1>
+          <p class="text-[11px] text-inkMuted">Daily JP News Notebook</p>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" type="button" aria-label="關閉選單" class="lg:hidden p-1.5 rounded-lg text-inkMuted hover:bg-stone-200/70">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Main View Navigation -->
+    <div class="p-3 border-b border-stoneBorder space-y-1">
+      <button type="button" data-view="reading" class="nav-view-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          閱讀筆記
+        </span>
+        <span id="navIssueCount" class="text-xs px-2 py-0.5 rounded-full bg-stone-200/80 text-inkMuted">1 篇</span>
+      </button>
+      <button type="button" data-view="flashcard" class="nav-view-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          翻卡複習
+        </span>
+        <span id="navUnmasteredBadge" class="text-xs px-2 py-0.5 rounded-full bg-vermilionSoft text-vermilion font-medium">3 待學</span>
+      </button>
+      <button type="button" data-view="index" class="nav-view-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="library" class="w-4 h-4"></i>
+          單字總表
+        </span>
+        <span id="navTotalWordsBadge" class="text-xs px-2 py-0.5 rounded-full bg-stone-200/80 text-inkMuted">3 詞</span>
+      </button>
+    </div>
+
+    <!-- Folder Tree: Daily Issues -->
+    <div class="flex-1 overflow-y-auto p-3">
+      <div class="flex items-center justify-between px-2 mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted flex items-center gap-1.5">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-indigoJp"></i>
+          學習資料夾
+        </span>
+        <button id="openAddModalBtn" type="button" class="text-xs font-medium text-indigoJp hover:text-vermilion flex items-center gap-1 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          新增
+        </button>
+      </div>
+      <div id="issueListContainer" class="space-y-1"></div>
+    </div>
+
+    <!-- Local Storage & Backup Footer -->
+    <div class="p-3 border-t border-stoneBorder bg-sidebar/80 space-y-2">
+      <div class="px-2 py-1.5 rounded-lg bg-white/70 border border-stoneBorder">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-inkMuted font-medium">總學習進度</span>
+          <span id="sidebarProgressText" class="font-semibold text-indigoJp">0 / 3 已掌握</span>
+        </div>
+        <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="sidebarProgressBar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="exportJsonBtn" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-white border border-stoneBorder text-ink hover:border-indigoJp/40 hover:text-indigoJp transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          匯出備份
+        </button>
+        <label class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-white border border-stoneBorder text-ink hover:border-indigoJp/40 hover:text-indigoJp transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          匯入備份
+          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0">
+    <!-- Reading View -->
+    <section id="view-reading" class="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <!-- Editorial Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-stoneBorder">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-vermilion uppercase mb-2">
+            <span id="issueVolBadge" class="px-2 py-0.5 rounded bg-vermilionSoft border border-orange-200">VOL. 01</span>
+            <span id="issueDateMeta" class="text-inkMuted">2026年12月6日（日）</span>
+          </div>
+          <h2 id="issueHeading" class="font-serif text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            每日日本新聞與單字精選
+          </h2>
+        </div>
+
+        <!-- Study Display Toggles -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="toggleFuriganaBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition">
+            <i data-lucide="type" class="w-3.5 h-3.5"></i>
+            <span>假名標註：開</span>
+          </button>
+          <button id="toggleZhBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+            <span>中文翻譯：開</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- News Summary Section -->
+      <div class="mt-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-indigoJp flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigoJp"></span>
+            今日日本新聞摘要 · NEWS BRIEFING
+          </h3>
+          <span class="text-xs text-inkMuted">點擊橘色單字可跳轉至下方解析</span>
+        </div>
+        <div id="newsCardsContainer" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- Vocabulary Cards Section -->
+      <div class="mt-10">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-vermilion flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-vermilion"></span>
+            精選單字筆記 · VOCABULARY NOTES
+          </h3>
+          <span id="issueMasteryPill" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-stoneBorder text-inkMuted">
+            本篇已掌握 0 / 3
+          </span>
+        </div>
+        <div id="vocabCardsContainer" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- Flashcard Review View -->
+    <section id="view-flashcard" class="hidden max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-stoneBorder">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-ink">翻卡複習模式</h2>
+          <p class="text-xs text-inkMuted mt-1">點擊卡片或按空白鍵翻面，左右方向鍵切換單字</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-fc-filter="all" class="fc-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition">全部</button>
+          <button type="button" data-fc-filter="unmastered" class="fc-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition">未掌握</button>
+          <button type="button" data-fc-filter="bookmarked" class="fc-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition">已收藏</button>
+        </div>
+      </div>
+
+      <div id="flashcardStage" class="mt-6"></div>
+    </section>
+
+    <!-- Vocabulary Index View -->
+    <section id="view-index" class="hidden max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div class="pb-5 border-b border-stoneBorder">
+        <h2 class="font-serif text-2xl font-bold text-ink">單字總表</h2>
+        <p class="text-xs text-inkMuted mt-1">跨日期搜尋所有累積單字，隨時聽發音與檢視掌握狀態</p>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="mt-5 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="indexSearchInput" type="text" placeholder="搜尋日文漢字、假名、中文解釋或例句..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stoneBorder text-sm focus:outline-none focus:border-indigoJp transition" />
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-idx-filter="all" class="idx-filter-btn px-3 py-2 rounded-xl text-xs font-medium transition">全部</button>
+          <button type="button" data-idx-filter="unmastered" class="idx-filter-btn px-3 py-2 rounded-xl text-xs font-medium transition">未掌握</button>
+          <button type="button" data-idx-filter="mastered" class="idx-filter-btn px-3 py-2 rounded-xl text-xs font-medium transition">已掌握</button>
+          <button type="button" data-idx-filter="bookmarked" class="idx-filter-btn px-3 py-2 rounded-xl text-xs font-medium transition">已收藏</button>
+        </div>
+      </div>
+
+      <div id="indexListContainer" class="mt-5 space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Add Daily Issue Modal -->
+  <div id="addIssueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stoneBorder shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-stoneBorder flex items-center justify-between bg-washi">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-ink">新增每日學習筆記</h3>
+          <p class="text-xs text-inkMuted">將後續每日新聞與單字加入你的本地筆記資料夾</p>
+        </div>
+        <button id="closeAddModalBtn" type="button" aria-label="關閉視窗" class="p-1.5 rounded-lg text-inkMuted hover:bg-stone-200/70">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addIssueForm" class="p-6 overflow-y-auto space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputDate" class="block text-xs font-semibold text-inkMuted mb-1">日期 *</label>
+            <input id="inputDate" type="date" required class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+          </div>
+          <div>
+            <label for="inputSourceName" class="block text-xs font-semibold text-inkMuted mb-1">新聞來源名稱</label>
+            <input id="inputSourceName" type="text" placeholder="例如：NHK NEWS WEB" class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+        <div>
+          <label for="inputNewsTitleZh" class="block text-xs font-semibold text-inkMuted mb-1">新聞標題（中文）*</label>
+          <input id="inputNewsTitleZh" type="text" required placeholder="例如：日本央行宣布維持基準利率不變" class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+        </div>
+        <div>
+          <label for="inputSourceUrl" class="block text-xs font-semibold text-inkMuted mb-1">新聞原文連結（選填）</label>
+          <input id="inputSourceUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+        </div>
+        <div>
+          <label for="inputSummaryJa" class="block text-xs font-semibold text-inkMuted mb-1">日文新聞摘要 *</label>
+          <textarea id="inputSummaryJa" rows="2" required placeholder="貼上今日日文新聞摘要..." class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp"></textarea>
+        </div>
+        <div>
+          <label for="inputSummaryZh" class="block text-xs font-semibold text-inkMuted mb-1">中文翻譯摘要 *</label>
+          <textarea id="inputSummaryZh" rows="2" required placeholder="貼上中文翻譯摘要..." class="w-full px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-stoneBorder">
+          <div class="text-xs font-bold text-vermilion uppercase tracking-wider mb-3">精選單字（至少填寫 1 個）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="inputVocabKanji" type="text" required placeholder="日文單字（例：維持）" class="px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+            <input id="inputVocabKana" type="text" required placeholder="假名讀音（例：いじ）" class="px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+            <input id="inputVocabPos" type="text" placeholder="詞性（例：名詞・サ變）" class="px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+            <input id="inputVocabMeaning" type="text" required placeholder="中文解釋（例：維持、保持）" class="px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+            <input id="inputVocabRomaji" type="text" placeholder="羅馬拼音（選填，例：iji）" class="px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+          </div>
+          <input id="inputVocabExJa" type="text" required placeholder="新聞日文例句 *" class="w-full mt-2.5 px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+          <input id="inputVocabExZh" type="text" required placeholder="例句中文翻譯 *" class="w-full mt-2.5 px-3 py-2 rounded-lg border border-stoneBorder focus:outline-none focus:border-indigoJp" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button id="cancelAddModalBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-inkMuted hover:bg-stone-100 transition">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-indigoJp text-white hover:bg-indigoJp/90 transition">儲存至資料夾</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-ink text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'jp_news_notebook_v1';
+
+    const INITIAL_ISSUES = [
+      {
+        id: 'issue_20261228',
+        vol: '23',
+        date: '2026-12-28',
+        dateDisplay: '2026年12月28日（月）',
+        title: '日銀公布 12 月會議主要意見警戒物價上行・全國高校足球賽國立競技場開幕',
+        articles: [
+          {
+            titleZh: '日銀公布 12 月會議「主要意見」：警戒日圓貶值推升物價上行，美元兌日圓盤整',
+            titleJa: 'ドル・円はもみ合い、日銀の主な意見で円安による物価の上振れ警戒と慎重論が交錯',
+            category: '經濟・金融',
+            sourceName: '株探（かぶたん）',
+            sourceUrl: 'https://kabutan.jp/news/marketnews/?b=n202612280150',
+            summaryJaHtml:
+              '28<ruby>日午前<rt>にちごぜん</rt></ruby>の<ruby>東京市場<rt>とうきょうしじょう</rt></ruby>でドル・<ruby>円<rt>えん</rt></ruby>は<button type="button" data-jump-vocab="w_20261228_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5">もみ<ruby>合<rt>あ</rt></ruby>い</button>となりました。<ruby>日銀<rt>にちぎん</rt></ruby>が<ruby>公表<rt>こうひょう</rt></ruby>した12<ruby>月会合<rt>がつかいごう</rt></ruby>の「<ruby>主<rt>おも</rt></ruby>な<ruby>意見<rt>いけん</rt></ruby>」では、<ruby>円安<rt>えんやす</rt></ruby>による<ruby>物価<rt>ぶっか</rt></ruby>の<button type="button" data-jump-vocab="w_20261228_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>上振<rt>うわぶ</rt></ruby>れ</button>を<ruby>警戒<rt>けいかい</rt></ruby>する<ruby>声<rt>こえ</rt></ruby>と<ruby>慎重意見<rt>しんちょういけん</rt></ruby>が<ruby>並<rt>なら</rt></ruby>びました。',
+            summaryZh:
+              '日本央行今日上午公布 12 月金融政策決定會議「主要意見」，會中既有委員警戒日圓貶值導致物價高於預期並主張持續升息，也有主張先審慎觀察既有升息影響的聲音；此外經產省同日公布 11 月工礦業生產指數月增 0.2%，美元兌日圓上午呈現盤整走勢。'
+          },
+          {
+            titleZh: '第 105 屆日本全國高校足球錦標賽今日於國立競技場揭幕！堀越高中對決三重高中',
+            titleJa: '第105回全国高校サッカー選手権大会、きょう12月28日に国立競技場で開幕',
+            category: '體育・青春',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）',
+            sourceUrl: 'https://kyodonewsprwire.jp/corp/shioj/13730/',
+            summaryJaHtml:
+              '<ruby>第<rt>だい</rt></ruby>105<ruby>回<rt>かい</rt></ruby><ruby>全国高等学校<rt>ぜんこくこうとうがっこう</rt></ruby>サッカー<ruby>選手権大会<rt>せんしゅけんたいかい</rt></ruby>は12<ruby>月<rt>がつ</rt></ruby>28<ruby>日<rt>にち</rt></ruby>、<ruby>東京<rt>とうきょう</rt></ruby>の<ruby>国立競技場<rt>こくりつきょうぎじょう</rt></ruby>で<button type="button" data-jump-vocab="w_20261228_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>開幕<rt>かいまく</rt></ruby></button>します。<ruby>開会式<rt>かいかいしき</rt></ruby>は13<ruby>時<rt>じ</rt></ruby>、<ruby>開幕戦<rt>かいまくせん</rt></ruby>の<ruby>堀越<rt>ほりこし</rt></ruby><ruby>対<rt>たい</rt></ruby><ruby>三重<rt>みえ</rt></ruby>は14<ruby>時<rt>じ</rt></ruby>30<ruby>分<rt>ふん</rt></ruby>にキックオフします。',
+            summaryZh:
+              '日本冬季體壇最具代表性的熱血賽事「第 105 屆全國高等學校足球錦標賽」今日於東京 MUFG 體育場（國立競技場）正式開幕。開幕式於日本時間 13 時舉行，隨後 14 時 30 分由東京 B 代表堀越高中對戰三重高中打響揭幕戰。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261228_1',
+            kanji: 'もみ合い',
+            kana: 'もみあい',
+            romaji: 'momiai',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['も', 'み', 'あ', 'い'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '盤整、拉鋸、上下膠著（金融市場價格在窄幅區間震盪）',
+            pronunciationTip:
+              '原自動詞「揉み合う（互相推擠拉扯）」，在股市與外匯新聞中是描述「買賣雙方力道相當、行情盤整」的必背專業用語，如「高値圏でのもみ合い（高檔盤整）」。',
+            exampleJa: '28日午前の東京市場でドル・円はもみ合い。',
+            exampleJaHtml:
+              '28<ruby>日午前<rt>にちごぜん</rt></ruby>の<ruby>東京市場<rt>とうきょうしじょう</rt></ruby>でドル・<ruby>円<rt>えん</rt></ruby>は<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4">もみ<ruby>合<rt>あ</rt></ruby>い</span>。',
+            exampleZh: '28 日上午的東京市場中，美元兌日圓匯率呈現盤整拉鋸格局。',
+            sourceName: '株探（かぶたん）'
+          },
+          {
+            id: 'w_20261228_2',
+            kanji: '上振れ',
+            kana: 'うわぶれ',
+            romaji: 'uwabure',
+            pos: '名詞・動詞（上振れる）',
+            pitchType: '0型 平板型',
+            moras: ['う', 'わ', 'ぶ', 'れ'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '高於預期、向上偏離（物價、營收、預測數據超出原估）',
+            pronunciationTip:
+              '一次記一對財經必考字：「上振れ（うわぶれ，高於預期／上行風險）」↔「下振れ（したぶれ，低於預期／下行風險）」，如「物価の上振れリスク（物價上行風險）」。',
+            exampleJa: '円安による物価の上振れを警戒する声や、追加利上げの継続が適当との意見が示された。',
+            exampleJaHtml:
+              '<ruby>円安<rt>えんやす</rt></ruby>による<ruby>物価<rt>ぶっか</rt></ruby>の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>上振<rt>うわぶ</rt></ruby>れ</span>を<ruby>警戒<rt>けいかい</rt></ruby>する<ruby>声<rt>こえ</rt></ruby>や、<ruby>追加利上<rt>ついかりあ</rt></ruby>げの<ruby>継続<rt>けいぞく</rt></ruby>が<ruby>適当<rt>てきとう</rt></ruby>との<ruby>意見<rt>いけん</rt></ruby>が<ruby>示<rt>しめ</rt></ruby>された。',
+            exampleZh: '會中出現警戒日圓貶值導致物價高於預期的聲音，以及認為持續追加升息較為適當的意見。',
+            sourceName: '株探（かぶたん）'
+          },
+          {
+            id: 'w_20261228_3',
+            kanji: '開幕',
+            kana: 'かいまく',
+            romaji: 'kaimaku',
+            pos: '名詞・動詞（開幕する）',
+            pitchType: '0型 平板型',
+            moras: ['か', 'い', 'ま', 'く'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '開幕、揭幕、拉開序幕（賽事、展覽、球季、新時代等）',
+            pronunciationTip:
+              '原指舞台劇拉開布幕，反義詞為「閉幕（へいまく）」；衍生詞「開幕戦（かいまくせん，開幕戰）」、「開幕投手（かいまくとうしゅ，開幕戰先發投手）」在體育新聞超常見！',
+            exampleJa: '第105回全国高等学校サッカー選手権大会は、きょう12月28日（月）に東京のMUFGスタジアム（国立競技場）で開幕する。',
+            exampleJaHtml:
+              '<ruby>第<rt>だい</rt></ruby>105<ruby>回<rt>かい</rt></ruby><ruby>全国高等学校<rt>ぜんこくこうとうがっこう</rt></ruby>サッカー<ruby>選手権大会<rt>せんしゅけんたいかい</rt></ruby>は、きょう12<ruby>月<rt>がつ</rt></ruby>28<ruby>日<rt>にち</rt></ruby>（<ruby>月<rt>げつ</rt></ruby>）に<ruby>東京<rt>とうきょう</rt></ruby>のMUFGスタジアム（<ruby>国立競技場<rt>こくりつきょうぎじょう</rt></ruby>）で<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>開幕<rt>かいまく</rt></ruby></span>する。',
+            exampleZh: '第 105 屆日本全國高等學校足球錦標賽於今日 12 月 28 日（週一）在東京 MUFG 體育場（國立競技場）正式開幕。',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261227',
+        vol: '22',
+        date: '2026-12-27',
+        dateDisplay: '2026年12月27日（日）',
+        title: '東京都心迎本季首個「冬日」跌破 0 度・足球天皇盃四強準決賽今日開踢',
+        articles: [
+          {
+            titleZh: '東京都心今晨氣溫跌破 0°C，受強烈寒流與輻射冷卻影響迎來今年首個「冬日」',
+            titleJa: '東京都心で今年初の冬日 強い寒気と放射冷却で午前4時40分頃に気温が0℃を下回る',
+            category: '氣象・生活',
+            sourceName: '日本気象協会 tenki.jp',
+            sourceUrl: 'https://tenki.jp/forecaster/deskpart/2026/12/27/41787.html',
+            summaryJaHtml:
+              '<ruby>日本列島<rt>にほんれっとう</rt></ruby>の<ruby>上空<rt>じょうくう</rt></ruby>に<ruby>強<rt>つよ</rt></ruby>い<ruby>寒気<rt>かんき</rt></ruby>が<ruby>居座<rt>いすわ</rt></ruby>り、<ruby>放射冷却<rt>ほうしゃれいきゃく</rt></ruby>も<ruby>強<rt>つよ</rt></ruby>まったため、27<ruby>日<rt>にち</rt></ruby>の<ruby>東京都心<rt>とうきょうとしん</rt></ruby>は<ruby>気温<rt>きおん</rt></ruby>が0℃を<button type="button" data-jump-vocab="w_20261227_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>下回<rt>したまわ</rt></ruby>り</button>、<ruby>今年初<rt>ことしはつ</rt></ruby>の<button type="button" data-jump-vocab="w_20261227_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>冬日<rt>ふゆび</rt></ruby></button>となりました。',
+            summaryZh:
+              '受日本列島上空強烈冷空氣滯留及關東地區晴朗引發的輻射冷卻影響，東京都心於今日（27 日）清晨 4 時 40 分左右氣溫跌破 0°C，正式迎來今年首個「冬日」（最低溫低於 0°C），比上一季的 12 月 28 日略早一天。'
+          },
+          {
+            titleZh: '第 106 屆足球天皇盃四強準決賽今日開踢！J1 三雄與 J2 橫濱 FC 爭奪元旦決賽門票',
+            titleJa: '第106回サッカー天皇杯 準決勝2試合が12月27日開催 NHK総合・Eテレで生中継',
+            category: '體育・足球',
+            sourceName: 'サカノワ（Sakanowa）',
+            sourceUrl: 'https://sakanowa.jp/topics/115746',
+            summaryJaHtml:
+              '<ruby>第<rt>だい</rt></ruby>106<ruby>回<rt>かい</rt></ruby>サッカー<ruby>天皇杯<rt>てんのうはい</rt></ruby>の<ruby>準決勝<rt>じゅんけっしょう</rt></ruby>2<ruby>試合<rt>しあい</rt></ruby>が27<ruby>日<rt>にち</rt></ruby>に<ruby>開催<rt>かいさい</rt></ruby>されます。J1の<ruby>鹿島<rt>かしま</rt></ruby>・<ruby>柏<rt>かしわ</rt></ruby>・G<ruby>大阪<rt>おおさか</rt></ruby>とJ2の<ruby>横浜<rt>よこはま</rt></ruby>FCが<button type="button" data-jump-vocab="w_20261227_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>勝<rt>か</rt></ruby>ち<ruby>残<rt>のこ</rt></ruby>って</button>おり、<ruby>元日<rt>がんじつ</rt></ruby><ruby>決勝<rt>けっしょう</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>します。',
+            summaryZh:
+              '第 106 屆日本足球天皇盃兩場準決賽今日登場，由 J1 的柏雷素爾對戰大阪飛腳、鹿島鹿角交手 J2 一路過關斬將晉級的橫濱 FC，兩戰皆由 NHK 現場轉播並提供線上回看服務，勝方將於 2027 年元旦前進國立競技場爭冠。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261227_1',
+            kanji: '下回る',
+            kana: 'したまわる',
+            romaji: 'shitamawaru',
+            pos: '動詞（五段）',
+            pitchType: '4型 中高型',
+            moras: ['し', 'た', 'ま', 'わ', 'る'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '低於、不及（基準、預估、去年水準、零度等）',
+            pronunciationTip:
+              '和 Vol. 03 學過的「上回る（うわまわる，超過）」是一對必背反義詞！氣象與財經新聞天天都會看到：「気温が0℃を下回る（氣溫低於 0 度）」、「予想を下回る（低於預期）」。',
+            exampleJa: '東京都心では、午前4時40分頃に、気温が0℃を下回り、今年初の冬日になりました。',
+            exampleJaHtml:
+              '<ruby>東京都心<rt>とうきょうとしん</rt></ruby>では、<ruby>午前<rt>ごぜん</rt></ruby>4<ruby>時<rt>じ</rt></ruby>40<ruby>分頃<rt>ふんごろ</rt></ruby>に、<ruby>気温<rt>きおん</rt></ruby>が0℃を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>下回<rt>したまわ</rt></ruby>り</span>、<ruby>今年初<rt>ことしはつ</rt></ruby>の<ruby>冬日<rt>ふゆび</rt></ruby>になりました。',
+            exampleZh: '東京都心在凌晨 4 時 40 分左右氣溫跌破 0°C，迎來今年首個冬日。',
+            sourceName: '日本気象協会 tenki.jp'
+          },
+          {
+            id: 'w_20261227_2',
+            kanji: '冬日',
+            kana: 'ふゆび',
+            romaji: 'fuyubi',
+            pos: '名詞',
+            pitchType: '2型 中高型',
+            moras: ['ふ', 'ゆ', 'び'],
+            pitchPattern: [0, 1, 0],
+            meaning: '冬日（日本氣象用語：當日最低氣溫低於 0°C 的日子）',
+            pronunciationTip:
+              '日本冬季氣象用語一次記一組：「冬日（ふゆび）」＝最低溫＜0°C；「真冬日（まふゆび）」＝連最高溫都＜0°C（整天零下）！去日本冬天旅遊看新聞氣象超好用。',
+            exampleJa: '今日27日、東京都心では気温が0℃未満となり、今年初の冬日になりました。',
+            exampleJaHtml:
+              '<ruby>今日<rt>きょう</rt></ruby>27<ruby>日<rt>にち</rt></ruby>、<ruby>東京都心<rt>とうきょうとしん</rt></ruby>では<ruby>気温<rt>きおん</rt></ruby>が0℃<ruby>未満<rt>みまん</rt></ruby>となり、<ruby>今年初<rt>ことしはつ</rt></ruby>の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>冬日<rt>ふゆび</rt></ruby></span>になりました。',
+            exampleZh: '今日 27 日，東京都心氣溫降至未滿 0°C，成為今年首個冬日。',
+            sourceName: '日本気象協会 tenki.jp'
+          },
+          {
+            id: 'w_20261227_3',
+            kanji: '勝ち残る',
+            kana: 'かちのこる',
+            romaji: 'kachinokoru',
+            pos: '動詞（五段）',
+            pitchType: '4型 中高型',
+            moras: ['か', 'ち', 'の', 'こ', 'る'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '過關斬將晉級、在淘汰賽或競爭中存活勝出',
+            pronunciationTip:
+              '由「勝つ（贏）」＋「残る（留下來）」組合的複合動詞，不只體育賽事（「決勝に勝ち残る」晉級決賽），科技業與商場競爭也常用「AI競争に勝ち残る（在 AI 競爭中勝出存活）」。',
+            exampleJa: 'J1リーグの鹿島、柏、G大阪と、J2リーグの横浜FCが勝ち残っている。',
+            exampleJaHtml:
+              'J1リーグの<ruby>鹿島<rt>かしま</rt></ruby>、<ruby>柏<rt>かしわ</rt></ruby>、G<ruby>大阪<rt>おおさか</rt></ruby>と、J2リーグの<ruby>横浜<rt>よこはま</rt></ruby>FCが<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>勝<rt>か</rt></ruby>ち<ruby>残<rt>のこ</rt></ruby>って</span>いる。',
+            exampleZh: 'J1 聯賽的鹿島、柏雷素爾、大阪飛腳，以及 J2 聯賽的橫濱 FC 一路過關斬將晉級四強。',
+            sourceName: 'サカノワ（Sakanowa）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261226',
+        vol: '21',
+        date: '2026-12-26',
+        dateDisplay: '2026年12月26日（土）',
+        title: 'NHK 紅白歌合戰曲順出爐 Mrs. GREEN APPLE 連任大壓軸・北海道暴風雪警戒',
+        articles: [
+          {
+            titleZh: '《第 77 屆 NHK 紅白歌合戰》曲順出爐！Mrs. GREEN APPLE 連兩年任大壓軸、MISIA 守紅組壓軸',
+            titleJa: '紅白歌合戦の曲順発表 大トリは昨年に続きMrs. GREEN APPLE、紅組はMISIA',
+            category: '娛樂・音樂',
+            sourceName: '読売新聞',
+            sourceUrl: 'https://www.yomiuri.co.jp/culture/tv/20261225-GYT1T00262/',
+            summaryJaHtml:
+              'NHKは<button type="button" data-jump-vocab="w_20261226_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>大<rt>おお</rt></ruby>みそか</button>に<ruby>放送<rt>ほうそう</rt></ruby>する「<ruby>第<rt>だい</rt></ruby>77<ruby>回<rt>かい</rt></ruby>NHK<ruby>紅白歌合戦<rt>こうはくうたがっせん</rt></ruby>」の<ruby>曲順<rt>きょくじゅん</rt></ruby>を<ruby>発表<rt>はっぴょう</rt></ruby>しました。<button type="button" data-jump-vocab="w_20261226_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>大<rt>おお</rt></ruby>トリ</button>は<ruby>昨年<rt>さくねん</rt></ruby>に<ruby>続<rt>つづ</rt></ruby>き<ruby>白組<rt>しろぐみ</rt></ruby>のMrs. GREEN APPLEが<ruby>務<rt>つと</rt></ruby>め、<ruby>紅組<rt>あかぐみ</rt></ruby>トリはMISIAさんが<ruby>担<rt>にな</rt></ruby>います。',
+            summaryZh:
+              'NHK 正式公布除夕夜播出的《第 77 屆 NHK 紅白歌合戰》完整曲順。白組人氣樂團 Mrs. GREEN APPLE 連續兩年擔綱全場最終大壓軸並獻唱特別組曲，紅組壓軸續由 MISIA 演出，首次登場的 Aぇ! group 則負責打頭陣。'
+          },
+          {
+            titleZh: '北海道轉強冬季氣壓配置，氣象台示警猛烈暴風雪、交通受阻與滿潮淹水',
+            titleJa: '北海道26日は強い冬型の気圧配置 猛ふぶきによる交通障害や高潮の浸水に厳重警戒',
+            category: '氣象・生活',
+            sourceName: 'STV 札幌テレビ',
+            sourceUrl: 'https://www.stv.jp/news/stvnews/kiji/st15c6587fce7d4c0eb26b898455cb4da1.html',
+            summaryJaHtml:
+              '<ruby>北海道<rt>ほっかいどう</rt></ruby><ruby>付近<rt>ふきん</rt></ruby>は26<ruby>日<rt>にち</rt></ruby>、<ruby>強<rt>つよ</rt></ruby>い<ruby>冬型<rt>ふゆがた</rt></ruby>の<ruby>気圧配置<rt>きあつはいち</rt></ruby>となり、<ruby>札幌管区気象台<rt>さっぽろかんくきしょうだい</rt></ruby>は<ruby>猛<rt>もう</rt></ruby>ふぶきによる<ruby>交通障害<rt>こうつうしょうがい</rt></ruby>や、<ruby>高潮<rt>たかしお</rt></ruby>による<ruby>低<rt>ひく</rt></ruby>い<ruby>土地<rt>とち</rt></ruby>の<ruby>浸水<rt>しんすい</rt></ruby>に<button type="button" data-jump-vocab="w_20261226_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>厳重<rt>げんじゅう</rt></ruby></button>に<ruby>警戒<rt>けいかい</rt></ruby>するよう<ruby>呼<rt>よ</rt></ruby>びかけています。',
+            summaryZh:
+              '受日本東方低氣壓發展並移向千島近海影響，北海道今日轉為強烈冬季型氣壓配置。札幌管區氣象台清晨發布氣象警戒資訊，提醒民眾高度戒備暴風雪與積雪吹堆造成的交通障礙，以及太平洋側東部滿潮導致的低窪地區淹水。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261226_1',
+            kanji: '大みそか',
+            kana: 'おおみそか',
+            romaji: 'ōmisoka',
+            pos: '名詞',
+            pitchType: '3型 中高型',
+            moras: ['お', 'お', 'み', 'そ', 'か'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '除夕夜、陽曆 12 月 31 日（一年的最後一天）',
+            pronunciationTip:
+              '漢字寫作「大晦日」，因「晦日（みそか）」原指每個月的最後一天，加上「大」就成為一年的最後一天！日本大みそか經典行程就是吃「年越しそば（跨年蕎麥麵）」配紅白歌合戰。',
+            exampleJa: 'NHKは25日、大みそかに放送する「第77回NHK紅白歌合戦」の曲順を発表した。',
+            exampleJaHtml:
+              'NHKは25<ruby>日<rt>にち</rt></ruby>、<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>大<rt>おお</rt></ruby>みそか</span>に<ruby>放送<rt>ほうそう</rt></ruby>する「<ruby>第<rt>だい</rt></ruby>77<ruby>回<rt>かい</rt></ruby>NHK<ruby>紅白歌合戦<rt>こうはくうたがっせん</rt></ruby>」の<ruby>曲順<rt>きょくじゅん</rt></ruby>を<ruby>発表<rt>はっぴょう</rt></ruby>した。',
+            exampleZh: 'NHK 於 25 日公布了將於除夕夜播出的《第 77 屆 NHK 紅白歌合戰》曲順。',
+            sourceName: '読売新聞'
+          },
+          {
+            id: 'w_20261226_2',
+            kanji: '大トリ',
+            kana: 'おおとり',
+            romaji: 'ōtori',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['お', 'お', 'と', 'り'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '最終壓軸、全場最後一位登台的演出者',
+            pronunciationTip:
+              '「トリ（真打ち／壓軸）」源自落語寄席最後壓軸登台的重量級藝人；在紅白歌合戰中，紅白兩隊各自最後一組叫「トリ」，全場真正的最終壓軸就叫「大トリ」！搭配動詞常用「大トリを務める」。',
+            exampleJa: '大トリは昨年に続き白組のMrs. GREEN APPLEで、スペシャルメドレーを披露する。',
+            exampleJaHtml:
+              '<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>大<rt>おお</rt></ruby>トリ</span>は<ruby>昨年<rt>さくねん</rt></ruby>に<ruby>続<rt>つづ</rt></ruby>き<ruby>白組<rt>しろぐみ</rt></ruby>のMrs. GREEN APPLEで、スペシャルメドレーを<ruby>披露<rt>ひろう</rt></ruby>する。',
+            exampleZh: '全場最終大壓軸延續去年，由白組的 Mrs. GREEN APPLE 擔綱，將獻唱特別組曲。',
+            sourceName: '読売新聞'
+          },
+          {
+            id: 'w_20261226_3',
+            kanji: '厳重',
+            kana: 'げんじゅう',
+            romaji: 'genjū',
+            pos: '形容動詞（ナ形容詞）',
+            pitchType: '0型 平板型',
+            moras: ['げ', 'ん', 'じゅ', 'う'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '嚴密、嚴格、高度（警戒、保管、抗議、處分等）',
+            pronunciationTip:
+              '氣象警報與時事新聞超高頻字！常見搭配：「厳重に警戒する（高度嚴密警戒）」、「厳重に抗議する（嚴正抗議）」、「厳重な警備（嚴密的維安）」。',
+            exampleJa: '太平洋側東部では、引き続き26日朝にかけて、高潮による低い土地の浸水に厳重に警戒してください。',
+            exampleJaHtml:
+              '<ruby>太平洋側東部<rt>たいへいようがわとうぶ</rt></ruby>では、<ruby>引<rt>ひ</rt></ruby>き<ruby>続<rt>つづ</rt></ruby>き26<ruby>日朝<rt>にちあさ</rt></ruby>にかけて、<ruby>高潮<rt>たかしお</rt></ruby>による<ruby>低<rt>ひく</rt></ruby>い<ruby>土地<rt>とち</rt></ruby>の<ruby>浸水<rt>しんすい</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>厳重<rt>げんじゅう</rt></ruby></span>に<ruby>警戒<rt>けいかい</rt></ruby>してください。',
+            exampleZh: '在太平洋側東部地區，截至 26 日上午仍請持續對滿潮引發的低窪地區淹水保持高度警戒。',
+            sourceName: 'STV 札幌テレビ'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261225',
+        vol: '20',
+        date: '2026-12-25',
+        dateDisplay: '2026年12月25日（金・クリスマス）',
+        title: '日銀談 AI 需求推升物價與東京 CPI 公布・天皇一家驚喜現身「第九」音樂會',
+        articles: [
+          {
+            titleZh: '日銀植田總裁指出 AI 需求推升國內物價壓力；歐美市場聖誕節一齊休市',
+            titleJa: '植田日銀総裁、AI需要の高まりが物価圧力と認識 海外市場はクリスマスで軒並み休場',
+            category: '經濟・金融',
+            sourceName: '外為どっとコム',
+            sourceUrl: 'https://www.gaitame.com/media/entry/2026/12/25/082939',
+            summaryJaHtml:
+              '<ruby>植田<rt>うえだ</rt></ruby><ruby>日銀総裁<rt>にちぎんそうさい</rt></ruby>は<ruby>経団連<rt>けいだんれん</rt></ruby>での<ruby>講演<rt>こうえん</rt></ruby>で、AI<ruby>需要<rt>じゅよう</rt></ruby>の<ruby>高<rt>たか</rt></ruby>まりが<ruby>国内<rt>こくない</rt></ruby>の<ruby>物価上昇圧力<rt>ぶっかじょうしょうあつりょく</rt></ruby>につながっているとしつつ、<ruby>追加利上<rt>ついかりあ</rt></ruby>げの<ruby>時期<rt>じき</rt></ruby>には<button type="button" data-jump-vocab="w_20261225_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>言及<rt>げんきゅう</rt></ruby></button>しませんでした。25<ruby>日<rt>にち</rt></ruby>はクリスマスで<ruby>欧米<rt>おうべい</rt></ruby>などの<ruby>主要市場<rt>しゅようしじょう</rt></ruby>が<button type="button" data-jump-vocab="w_20261225_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>軒並<rt>のきな</rt></ruby>み</button><ruby>休場<rt>きゅうじょう</rt></ruby>となります。',
+            summaryZh:
+              '日本央行總裁植田和男於經團連演講中指出，全球人工智慧（AI）相關需求升溫正形成日本國內物價上漲壓力，但並未提及下次升息的具體時程；同時總務省今日公布 12 月東京都區部 CPI 年增 3.1%。適逢聖誕節，歐美等日本以外主要金融市場今日一齊休市。'
+          },
+          {
+            titleZh: '日本天皇一家驚喜齊聚欣賞年末「貝多芬第九號交響曲」音樂會，全場驚呼連連',
+            titleJa: '天皇ご一家が「第九」演奏会へサプライズ鑑賞 会場にどよめき広がる',
+            category: '文化・皇室',
+            sourceName: 'NEWSポストセブン',
+            sourceUrl: 'https://www.news-postseven.com/archives/20261225_2149854.html?DETAIL',
+            summaryJaHtml:
+              '<ruby>年末<rt>ねんまつ</rt></ruby><ruby>恒例<rt>こうれい</rt></ruby>の「<ruby>第九<rt>だいく</rt></ruby>」<ruby>演奏会<rt>えんそうかい</rt></ruby>で、<ruby>事前<rt>じぜん</rt></ruby>に<ruby>発表<rt>はっぴょう</rt></ruby>されていた<ruby>天皇陛下<rt>てんのうへいか</rt></ruby>だけでなく<ruby>皇后<rt>こうごう</rt></ruby><ruby>雅子<rt>まさこ</rt></ruby>さまと<ruby>愛子<rt>あいこ</rt></ruby>さまもそろって<ruby>入場<rt>にゅうじょう</rt></ruby>されると、<ruby>会場<rt>かいじょう</rt></ruby>に<button type="button" data-jump-vocab="w_20261225_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5">どよめき</button>が<ruby>広<rt>ひろ</rt></ruby>がりました。',
+            summaryZh:
+              '日本年末有聆聽貝多芬「第九號交響曲」迎接新年的傳統。在一場年末音樂會中，事前僅公布天皇陛下出席，當開演前廣播宣布雅子皇后與愛子公主也一同驚喜到場時，音樂廳內瞬間響起一陣驚呼與熱烈歡呼聲。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261225_1',
+            kanji: '言及する',
+            kana: 'げんきゅうする',
+            romaji: 'genkyū suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['げ', 'ん', 'きゅ', 'う'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '提及、談到、說及（特定議題或細節）',
+            pronunciationTip:
+              '固定搭配助詞「に」使用：「〜に言及する（提及……）」、「具体的な時期には言及せず（未提及具體時期）」；新聞報導與學術論文中極為常見。',
+            exampleJa: '追加利上げの具体的な時期には言及せず、相場の反応は限定的だった。',
+            exampleJaHtml:
+              '<ruby>追加利上<rt>ついかりあ</rt></ruby>げの<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>時期<rt>じき</rt></ruby>には<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>言及<rt>げんきゅう</rt></ruby></span>せず、<ruby>相場<rt>そうば</rt></ruby>の<ruby>反応<rt>はんのう</rt></ruby>は<ruby>限定的<rt>げんていてき</rt></ruby>だった。',
+            exampleZh: '由於未提及追加升息的具體時期，市場反應相當有限。',
+            sourceName: '外為どっとコム'
+          },
+          {
+            id: 'w_20261225_2',
+            kanji: '軒並み',
+            kana: 'のきなみ',
+            romaji: 'nokinami',
+            pos: '副詞・名詞',
+            pitchType: '0型 平板型',
+            moras: ['の', 'き', 'な', 'み'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '一齊、接連、無一例外地（全部都……）',
+            pronunciationTip:
+              '原指「沿街相連的屋簷」，引申為「所有對象無一例外地」，非常適合用來描述全面性現象，如「物価が軒並み上昇する（物價全面齊漲）」、「主要市場が軒並み休場（主要市場一齊休市）」。',
+            exampleJa: '本日はクリスマスで欧米をはじめ日本以外の主要市場が軒並み休場となる。',
+            exampleJaHtml:
+              '<ruby>本日<rt>ほんじつ</rt></ruby>はクリスマスで<ruby>欧米<rt>おうべい</rt></ruby>をはじめ<ruby>日本以外<rt>にほんいがい</rt></ruby>の<ruby>主要市場<rt>しゅようしじょう</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>軒並<rt>のきな</rt></ruby>み</span><ruby>休場<rt>きゅうじょう</rt></ruby>となる。',
+            exampleZh: '今日適逢聖誕節，包含歐美在內、日本以外的主要市場一齊休市。',
+            sourceName: '外為どっとコム'
+          },
+          {
+            id: 'w_20261225_3',
+            kanji: 'どよめき',
+            kana: 'どよめき',
+            romaji: 'doyomeki',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['ど', 'よ', 'め', 'き'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '（眾人因驚訝或興奮發出的）一陣驚呼聲、騷動聲、嗡嗡聲',
+            pronunciationTip:
+              '由動詞「どよめく」名詞化而來，常見於「会場にどよめきが広がる（會場響起一片驚呼聲）」、「どよめきが起こる（引發一陣騷動）」；看演唱會、球賽轉播或動漫都超常聽到！',
+            exampleJa: '開演前、ご一家の入場を知らせるアナウンスが流れ、会場にどよめきが広がりました。',
+            exampleJaHtml:
+              '<ruby>開演前<rt>かいえんまえ</rt></ruby>、ご<ruby>一家<rt>いっか</rt></ruby>の<ruby>入場<rt>にゅうじょう</rt></ruby>を<ruby>知<rt>し</rt></ruby>らせるアナウンスが<ruby>流<rt>なが</rt></ruby>れ、<ruby>会場<rt>かいじょう</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4">どよめき</span>が<ruby>広<rt>ひろ</rt></ruby>がりました。',
+            exampleZh: '開演前，通知天皇一家入場的廣播響起，整個會場隨即傳開一陣驚呼聲。',
+            sourceName: 'NEWSポストセブン'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261224',
+        vol: '19',
+        date: '2026-12-24',
+        dateDisplay: '2026年12月24日（木・イブ）',
+        title: '日本 2027 年度預算案衝上 151.7 兆新高・歐美股市堅挺激勵日股看漲',
+        articles: [
+          {
+            titleZh: '日本 2027 年度政府預算案創史上新高 151.7 兆日圓，稅收估達 99 兆日圓',
+            titleJa: '27年度政府予算案、過去最大151.7兆円 税収99兆円見込み、歳出・歳入を見直し',
+            category: '政治・財政',
+            sourceName: '毎日新聞',
+            sourceUrl: 'https://mainichi.jp/articles/20261223/k00/00m/020/331000c',
+            summaryJaHtml:
+              '2027<ruby>年度<rt>ねんど</rt></ruby><ruby>政府予算案<rt>せいふよさんあん</rt></ruby>の<ruby>歳出総額<rt>さいしゅつそうがく</rt></ruby>が<ruby>過去最大<rt>かこさいだい</rt></ruby>の151<ruby>兆<rt>ちょう</rt></ruby>7000<ruby>億円<rt>おくえん</rt></ruby>へと<ruby>大幅<rt>おおはば</rt></ruby>に<button type="button" data-jump-vocab="w_20261224_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>膨<rt>ふく</rt></ruby>らみます</button>。<ruby>高市首相<rt>たかいちしゅしょう</rt></ruby>は<ruby>税収動向<rt>ぜいしゅうどうこう</rt></ruby>を<button type="button" data-jump-vocab="w_20261224_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>見極<rt>みきわ</rt></ruby>め</button>つつ、<ruby>新規国債発行<rt>しんきこくさいはっこう</rt></ruby>を39.5<ruby>兆円<rt>ちょうえん</rt></ruby>に<ruby>抑<rt>おさ</rt></ruby>える<ruby>方針<rt>ほうしん</rt></ruby>です。',
+            summaryZh:
+              '日本 2027 年度政府預算案一般會計歲出總額大幅膨脹至史上新高的 151 兆 7,000 億日圓（社福費 40.9 兆、防衛費 13.4 兆），同時受惠企業獲利亮眼，稅收預估亦創 99 兆日圓新高。高市首相表示正仔細研判稅收動向並檢討收支，將新發國債壓在 39.5 兆日圓，預計 25 日由內閣會議拍板。'
+          },
+          {
+            titleZh: '美中貿易休戰延期激勵風險偏好，歐美股市表現堅挺、東京股市今看反彈',
+            titleJa: '24日の株式相場見通し＝反発か、米中貿易休戦の期限延長でリスクオン',
+            category: '財經・市場',
+            sourceName: '株探（かぶたん）',
+            sourceUrl: 'https://kabutan.jp/news/marketnews/?b=n202612240132',
+            summaryJaHtml:
+              '24<ruby>日<rt>にち</rt></ruby>の<ruby>東京株式市場<rt>とうきょうかぶしきしじょう</rt></ruby>は、<ruby>米中貿易休戦<rt>べいちゅうぼうえききゅうせん</rt></ruby>の<ruby>期限延長<rt>きげんえんちょう</rt></ruby>を<ruby>受<rt>う</rt></ruby>けて<ruby>反発<rt>はんぱつ</rt></ruby>する<ruby>公算<rt>こうさん</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きいとみられています。<ruby>前日<rt>ぜんじつ</rt></ruby>の<ruby>欧米市場<rt>おうべいしじょう</rt></ruby>も<ruby>総<rt>そう</rt></ruby>じて<button type="button" data-jump-vocab="w_20261224_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>堅調<rt>けんちょう</rt></ruby></button>に<ruby>推移<rt>すいい</rt></ruby>しました。',
+            summaryZh:
+              '受美中貿易休戰期限延長消息激勵，市場風險偏好升溫，前一日英德法等歐洲主要股市齊步收紅，美國道瓊與那斯達克指數亦走揚，各國市場整體表現穩健堅挺，市場預期今日東京股市日經平均指數反彈機率高。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261224_1',
+            kanji: '膨らむ',
+            kana: 'ふくらむ',
+            romaji: 'fukuramu',
+            pos: '動詞（五段・自動詞）',
+            pitchType: '0型 平板型',
+            moras: ['ふ', 'く', 'ら', 'む'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '膨脹、大幅增加（預算、費用、赤字、期待、夢想等）',
+            pronunciationTip:
+              '既可指實體膨脹（「パンが膨らむ」麵包發酵膨脹），也極常用於抽象數字或心情（「歳出が膨らむ」支出膨脹、「期待が膨らむ」滿懷期待）；他動詞為「膨らませる」。',
+            exampleJa: '投資枠の新設や防衛費の増額などで歳出は大幅に膨らむ。',
+            exampleJaHtml:
+              '<ruby>投資枠<rt>とうしわく</rt></ruby>の<ruby>新設<rt>しんせつ</rt></ruby>や<ruby>防衛費<rt>ぼうえいひ</rt></ruby>の<ruby>増額<rt>ぞうがく</rt></ruby>などで<ruby>歳出<rt>さいしゅつ</rt></ruby>は<ruby>大幅<rt>おおはば</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>膨<rt>ふく</rt></ruby>らむ</span>。',
+            exampleZh: '由於新設投資額度與增加防衛費等因素，財政支出大幅膨脹。',
+            sourceName: '毎日新聞'
+          },
+          {
+            id: 'w_20261224_2',
+            kanji: '見極める',
+            kana: 'みきわめる',
+            romaji: 'mikiwameru',
+            pos: '動詞（一段・他動詞）',
+            pitchType: '4型 中高型',
+            moras: ['み', 'き', 'わ', 'め', 'る'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '仔細觀察判斷、看清、摸透（動向、時機、本質等）',
+            pronunciationTip:
+              '由「見る（看）」＋「極める（徹底究明）」組成，新聞中幾乎每天出現於央行與政府發言，如「動向を見極める（觀察研判動向）」、「タイミングを見極める（抓準時機）」。',
+            exampleJa: '税収動向などを見極めつつ、歳出・歳入両面の見直しを進めた。',
+            exampleJaHtml:
+              '<ruby>税収動向<rt>ぜいしゅうどうこう</rt></ruby>などを<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>見極<rt>みきわ</rt></ruby>め</span>つつ、<ruby>歳出<rt>さいしゅつ</rt></ruby>・<ruby>歳入<rt>さいにゅう</rt></ruby><ruby>両面<rt>りょうめん</rt></ruby>の<ruby>見直<rt>みなお</rt></ruby>しを<ruby>進<rt>すす</rt></ruby>めた。',
+            exampleZh: '一邊仔細研判稅收動向等情況，一邊推進歲出與歲入兩方面的檢討調整。',
+            sourceName: '毎日新聞'
+          },
+          {
+            id: 'w_20261224_3',
+            kanji: '堅調',
+            kana: 'けんちょう',
+            romaji: 'kenchō',
+            pos: '形容動詞（ナ形容詞）',
+            pitchType: '0型 平板型',
+            moras: ['け', 'ん', 'ちょ', 'う'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '穩健、堅挺、走勢強勁（股市、業績、需求、景氣等）',
+            pronunciationTip:
+              '「ちょ」為拗音佔一拍，接長音「う」；財經新聞高頻字，反義詞為「軟調（なんちょう，疲軟走弱）」，如「堅調に推移する（走勢穩健）」與「需要が堅調だ（需求堅挺）」。',
+            exampleJa: 'その他各国市場も総じて堅調だった。',
+            exampleJaHtml:
+              'その<ruby>他<rt>ほか</rt></ruby><ruby>各国市場<rt>かっこくしじょう</rt></ruby>も<ruby>総<rt>そう</rt></ruby>じて<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>堅調<rt>けんちょう</rt></ruby></span>だった。',
+            exampleZh: '其他各國市場整體而言也表現得相當堅挺穩健。',
+            sourceName: '株探（かぶたん）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261223',
+        vol: '18',
+        date: '2026-12-23',
+        dateDisplay: '2026年12月23日（水）',
+        title: '日本明仁上皇迎 93 歲創歷代最長壽・名古屋車站旁居酒屋凌晨火警',
+        articles: [
+          {
+            titleZh: '日本明仁上皇今日迎來 93 歲壽辰，創有紀錄以來歷代天皇最長壽紀錄',
+            titleJa: '上皇さま93歳の誕生日 歴代天皇の中で最長寿に 心臓への負荷に配慮し穏やかな日々',
+            category: '國內・皇室',
+            sourceName: 'FNNプライムオンライン',
+            sourceUrl: 'https://www.fnn.jp/articles/-/1176931',
+            summaryJaHtml:
+              '<ruby>上皇<rt>じょうこう</rt></ruby>さまは23<ruby>日<rt>にち</rt></ruby>、93<ruby>歳<rt>さい</rt></ruby>の<ruby>誕生日<rt>たんじょうび</rt></ruby>を<ruby>迎<rt>むか</rt></ruby>えられ、<ruby>歴代天皇<rt>れきだいてんのう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>最長寿<rt>さいちょうじゅ</rt></ruby>となりました。<ruby>美智子<rt>みちこ</rt></ruby>さまの<ruby>体調<rt>たいちょう</rt></ruby>を<button type="button" data-jump-vocab="w_20261223_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>気遣<rt>きづか</rt></ruby>い</button>ながら、<ruby>心臓<rt>しんぞう</rt></ruby>に<button type="button" data-jump-vocab="w_20261223_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>負荷<rt>ふか</rt></ruby></button>がかからないよう<ruby>過<rt>す</rt></ruby>ごされています。',
+            summaryZh:
+              '日本明仁上皇於今日（23 日）迎來 93 歲生日，成為有史料紀錄以來歷代天皇中最長壽者。宮內廳指出，上皇平日十分關心美智子上皇后的身體狀況，同時為避免加重心臟負荷而減少外出與運動量，今日祝壽活動也縮小規模舉行，並預計明年 1 月出版首本和歌集。'
+          },
+          {
+            titleZh: '名古屋車站西口旁居酒屋凌晨傳出爆炸聲起火，鄰近飯店數十人緊急疏散',
+            titleJa: '未明に爆発音 名古屋駅近くの居酒屋で火災 ホテルから数十人が避難、一時騒然',
+            category: '社會・突發',
+            sourceName: 'FNNプライムオンライン',
+            sourceUrl: 'https://www.fnn.jp/articles/-/1176929',
+            summaryJaHtml:
+              '23<ruby>日未明<rt>にちみめい</rt></ruby>、<ruby>名古屋駅<rt>なごやえき</rt></ruby><ruby>西口<rt>にしぐち</rt></ruby>から約250メートルの<ruby>居酒屋<rt>いざかや</rt></ruby>で<ruby>爆発音<rt>ばくはつおん</rt></ruby>とともに<ruby>火事<rt>かじ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>し、<ruby>近<rt>ちか</rt></ruby>くのホテルから<ruby>数十人<rt>すうじゅうにん</rt></ruby>が<ruby>避難<rt>ひなん</rt></ruby>するなど<ruby>現場<rt>げんば</rt></ruby>は<ruby>一時<rt>いちじ</rt></ruby><button type="button" data-jump-vocab="w_20261223_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>騒然<rt>そうぜん</rt></ruby></button>となりました。',
+            summaryZh:
+              '23 日凌晨 1 時 10 分許，愛知縣名古屋車站西口約 250 公尺處的一家居酒屋傳出爆炸聲並起火燃燒，消防局出動 26 輛消防車耗時約兩小時控制火勢。現場目前未傳出人員傷亡，但鄰近飯店數十名住客緊急疏散，一度引發騷動，警消正調查起火原因。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261223_1',
+            kanji: '気遣う',
+            kana: 'きづかう',
+            romaji: 'kizukau',
+            pos: '動詞（五段）',
+            pitchType: '3型 中高型',
+            moras: ['き', 'づ', 'か', 'う'],
+            pitchPattern: [0, 1, 1, 0],
+            meaning: '關心、體貼、掛念（對方的身體狀況或感受）',
+            pronunciationTip:
+              '「気」＋「遣う（使う）」組成，注意濁音念「づ」（打字輸入 kidukau）；比「心配する（擔心）」多了一層溫柔體貼的語感，如「体調を気遣う（關心身體狀況）」。',
+            exampleJa: '上皇さまは災害の被災者などに心を寄せるとともに、美智子さまの体調を気遣いながら過ごされています。',
+            exampleJaHtml:
+              '<ruby>上皇<rt>じょうこう</rt></ruby>さまは<ruby>災害<rt>さいがい</rt></ruby>の<ruby>被災者<rt>ひさいしゃ</rt></ruby>などに<ruby>心<rt>こころ</rt></ruby>を<ruby>寄<rt>よ</rt></ruby>せるとともに、<ruby>美智子<rt>みちこ</rt></ruby>さまの<ruby>体調<rt>たいちょう</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>気遣<rt>きづか</rt></ruby>い</span>ながら<ruby>過<rt>す</rt></ruby>ごされています。',
+            exampleZh: '上皇除了關懷災民外，平日也一邊掛念著美智子さま的身體狀況過生活。',
+            sourceName: 'FNNプライムオンライン'
+          },
+          {
+            id: 'w_20261223_2',
+            kanji: '負荷',
+            kana: 'ふか',
+            romaji: 'fuka',
+            pos: '名詞',
+            pitchType: '1型 頭高型',
+            moras: ['ふ', 'か'],
+            pitchPattern: [1, 0],
+            meaning: '負荷、負擔（身體、心臟、伺服器、運算系統等）',
+            pronunciationTip:
+              '頭高型「ふ」高、「か」低；無論健康新聞（「心臓に負荷がかかる」給心臟帶來負荷）或資工領域（「サーバーに負荷がかかる」伺服器負載、「負荷分散」負載平衡）都超常用！',
+            exampleJa: '遠出を控え、運動の量を減らし、心臓に負荷がかからないよう気を付けられています。',
+            exampleJaHtml:
+              '<ruby>遠出<rt>とおで</rt></ruby>を<ruby>控<rt>ひか</rt></ruby>え、<ruby>運動<rt>うんどう</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らし、<ruby>心臓<rt>しんぞう</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>負荷<rt>ふか</rt></ruby></span>がかからないよう<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けられています。',
+            exampleZh: '減少遠行並降低運動量，留心避免對心臟造成負荷。',
+            sourceName: 'FNNプライムオンライン'
+          },
+          {
+            id: 'w_20261223_3',
+            kanji: '騒然',
+            kana: 'そうぜん',
+            romaji: 'sōzen',
+            pos: '形容動詞・副詞（タルト）',
+            pitchType: '0型 平板型',
+            moras: ['そ', 'う', 'ぜ', 'ん'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '一片騷動、喧嘩騷亂、人心惶惶',
+            pronunciationTip:
+              '社會突發新聞必背固定句型：「現場は一時騒然となりました（現場一度陷入一片騷動）」或「世間が騒然とする（社會輿論嘩然）」。',
+            exampleJa: '23日未明、愛知・名古屋駅近くの飲食店で火事があり、現場は一時騒然となりました。',
+            exampleJaHtml:
+              '23<ruby>日未明<rt>にちみめい</rt></ruby>、<ruby>愛知<rt>あいち</rt></ruby>・<ruby>名古屋駅<rt>なごやえき</rt></ruby><ruby>近<rt>ちか</rt></ruby>くの<ruby>飲食店<rt>いんしょくてん</rt></ruby>で<ruby>火事<rt>かじ</rt></ruby>があり、<ruby>現場<rt>げんば</rt></ruby>は<ruby>一時<rt>いちじ</rt></ruby><span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>騒然<rt>そうぜん</rt></ruby></span>となりました。',
+            exampleZh: '23 日凌晨，愛知縣名古屋車站附近的餐飲店發生火災，現場一度陷入一片騷動。',
+            sourceName: 'FNNプライムオンライン'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261222',
+        vol: '17',
+        date: '2026-12-22',
+        dateDisplay: '2026年12月22日（火・冬至）',
+        title: '日本皇室生活費 30 年來首度調升・冬至「水豚柚子湯」邁入 30 週年',
+        articles: [
+          {
+            titleZh: '日本皇室「內廷費」與「皇族費」擬調升約 3.5%，時隔 30 年首度調漲',
+            titleJa: '“皇室の生活費”内廷費と皇族費 約3.5％増額へ 1996年以来30年ぶり引き上げ',
+            category: '國內・政治',
+            sourceName: 'ANNnewsCH（YouTube）',
+            sourceUrl: 'https://www.youtube.com/watch?v=Dg_qdAKF5uE',
+            summaryJaHtml:
+              '<ruby>皇室<rt>こうしつ</rt></ruby>の<ruby>生活費<rt>せいかつひ</rt></ruby>にあたる<ruby>内廷費<rt>ないていひ</rt></ruby>と<ruby>皇族費<rt>こうぞくひ</rt></ruby>が約3.5％<ruby>増額<rt>ぞうがく</rt></ruby>されます。<ruby>昨年<rt>さくねん</rt></ruby>は<ruby>社会経済情勢<rt>しゃかいけいざいじょうせい</rt></ruby>を<ruby>考慮<rt>こうりょ</rt></ruby>し<button type="button" data-jump-vocab="w_20261222_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>見送<rt>みおく</rt></ruby>られました</button>が、<ruby>今回<rt>こんかい</rt></ruby>は<ruby>公務員給与<rt>こうむいんきゅうよ</rt></ruby>の<ruby>改定率<rt>かいていりつ</rt></ruby>をもとに<button type="button" data-jump-vocab="w_20261222_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>算出<rt>さんしゅつ</rt></ruby></button>され、30<ruby>年<rt>ねん</rt></ruby>ぶりの<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げとなります。',
+            summaryZh:
+              '相當於日本皇室生活費的「內廷費」與「皇族費」確定擬調升約 3.5%，為 1996 年以來時隔 30 年首度調漲。去年雖曾研議調升但考量社會經濟情勢而擱置，此次則依據今年公務員薪資調幅 3.51% 計算得出，預計明年通常國會提出修正案。'
+          },
+          {
+            titleZh: '今日迎冬至！靜岡伊豆仙人掌動物公園「水豚柚子湯」邁入 30 週年正式登場',
+            titleJa: '冬至の恒例「カピバラのゆず湯」が30周年 伊豆シャボテン動物公園で12月22日から開催',
+            category: '季節・文化',
+            sourceName: 'livedoor NEWS',
+            sourceUrl: 'https://news.livedoor.com/article/detail/33107219/',
+            summaryJaHtml:
+              '1<ruby>年<rt>ねん</rt></ruby>で<ruby>最<rt>もっと</rt></ruby>も<ruby>昼<rt>ひる</rt></ruby>が<ruby>短<rt>みじか</rt></ruby>い<ruby>冬至<rt>とうじ</rt></ruby>の12<ruby>月<rt>がつ</rt></ruby>22<ruby>日<rt>にち</rt></ruby>、<ruby>静岡県<rt>しずおかけん</rt></ruby>の<ruby>伊豆<rt>いず</rt></ruby>シャボテン<ruby>動物公園<rt>どうぶつこうえん</rt></ruby>で30<ruby>周年<rt>しゅうねん</rt></ruby>を<ruby>迎<rt>むか</rt></ruby>える「カピバラのゆず<ruby>湯<rt>ゆ</rt></ruby>」が<ruby>始<rt>はじ</rt></ruby>まりました。<ruby>日本<rt>にほん</rt></ruby>にはゆず<ruby>湯<rt>ゆ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ると<ruby>風邪<rt>かぜ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>かないという<button type="button" data-jump-vocab="w_20261222_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>言<rt>い</rt></ruby>い<ruby>伝<rt>つた</rt></ruby>え</button>があります。',
+            summaryZh:
+              '今日（12 月 22 日）是一年當中白晝最短的「冬至」，日本自江戶時代便流傳冬至泡柚子湯能預防感冒的習俗。靜岡縣伊豆仙人掌動物公園自 1996 年起舉辦的經典活動「水豚柚子湯」今年邁入第 30 週年，自今日起登場至明年 1 月 11 日。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261222_1',
+            kanji: '見送る',
+            kana: 'みおくる',
+            romaji: 'miokuru',
+            pos: '動詞（五段）',
+            pitchType: '0型 平板型',
+            moras: ['み', 'お', 'く', 'る'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '擱置、暫緩不執行（法案、調漲、計畫等）；另指「送行、目送」',
+            pronunciationTip:
+              '跟昨天學的「見合わせる（暫停／暫緩）」意思相近，但「見送る」常帶有「這次先放棄、留待以後」的語感，例如「増額を見送る（擱置調漲）」、「空港まで見送る（送到機場）」。',
+            exampleJa: '去年も増額が検討されましたが、「厳しい社会経済情勢を考慮した」として見送られました。',
+            exampleJaHtml:
+              '<ruby>去年<rt>きょねん</rt></ruby>も<ruby>増額<rt>ぞうがく</rt></ruby>が<ruby>検討<rt>けんとう</rt></ruby>されましたが、「<ruby>厳<rt>きび</rt></ruby>しい<ruby>社会経済情勢<rt>しゃかいけいざいじょうせい</rt></ruby>を<ruby>考慮<rt>こうりょ</rt></ruby>した」として<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>見送<rt>みおく</rt></ruby>られました</span>。',
+            exampleZh: '去年也曾研議調升，但以「考量嚴峻的社會經濟情勢」為由予以擱置。',
+            sourceName: 'ANNnewsCH（YouTube）'
+          },
+          {
+            id: 'w_20261222_2',
+            kanji: '算出する',
+            kana: 'さんしゅつする',
+            romaji: 'sanshutsu suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['さ', 'ん', 'しゅ', 'つ'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '計算出、算出（數據、比例、金額、指標等）',
+            pronunciationTip:
+              '「しゅ」為拗音佔一拍，平板型低→高→高→高；比「計算する」更正式，論文、實驗數據分析與新聞報導都極常使用，如「スコアを算出する（計算分數）」。',
+            exampleJa: '今回の増額率は今年の公務員給与の改定率3.51％をもとに算出されました。',
+            exampleJaHtml:
+              '<ruby>今回<rt>こんかい</rt></ruby>の<ruby>増額率<rt>ぞうがくりつ</rt></ruby>は<ruby>今年<rt>ことし</rt></ruby>の<ruby>公務員給与<rt>こうむいんきゅうよ</rt></ruby>の<ruby>改定率<rt>かいていりつ</rt></ruby>3.51％をもとに<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>算出<rt>さんしゅつ</rt></ruby>されました</span>。',
+            exampleZh: '這次的調升幅度是以今年公務員薪資調幅 3.51% 為基準計算出來的。',
+            sourceName: 'ANNnewsCH（YouTube）'
+          },
+          {
+            id: 'w_20261222_3',
+            kanji: '言い伝え',
+            kana: 'いいつたえ',
+            romaji: 'iitsutae',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['い', 'い', 'つ', 'た', 'え'],
+            pitchPattern: [0, 1, 1, 1, 1],
+            meaning: '傳說、古老說法、民間流傳的習俗',
+            pronunciationTip:
+              '由「言う（說）」＋「伝える（流傳）」組成，比「伝説（でんせつ）」更貼近生活與地方風俗，例如「古くからの言い伝え（自古流傳的說法）」。',
+            exampleJa: '日本では江戸時代から、この日にゆずを浮かべた湯船に入ると風邪を引かないという言い伝えがあります。',
+            exampleJaHtml:
+              '<ruby>日本<rt>にほん</rt></ruby>では<ruby>江戸時代<rt>えどじだい</rt></ruby>から、この<ruby>日<rt>ひ</rt></ruby>にゆずを<ruby>浮<rt>う</rt></ruby>かべた<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ると<ruby>風邪<rt>かぜ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>かないという<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>言<rt>い</rt></ruby>い<ruby>伝<rt>つた</rt></ruby>え</span>があります。',
+            exampleZh: '日本自江戶時代起便有一種古老說法，認為在這天泡浮著柚子的熱水澡就不會感冒。',
+            sourceName: 'livedoor NEWS'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261221',
+        vol: '16',
+        date: '2026-12-21',
+        dateDisplay: '2026年12月21日（月）',
+        title: '關東降雪宇都宮積雪 4 公分・山陽新幹線小倉至博多暫停行駛',
+        articles: [
+          {
+            titleZh: '南岸低氣壓帶來關東降雪：宇都宮積雪達 4 公分，清晨須防路面結冰',
+            titleJa: '関東は宇都宮で最大4cmの積雪 東京都心は積雪観測無し 朝は路面凍結に注意',
+            category: '氣象・生活',
+            sourceName: 'ウェザーニュース',
+            sourceUrl: 'https://weathernews.jp/news/202612/210021/',
+            summaryJaHtml:
+              '<ruby>南岸低気圧<rt>なんがんていきあつ</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>で、20<ruby>日<rt>にち</rt></ruby>の<ruby>夜<rt>よる</rt></ruby>から21<ruby>日<rt>にち</rt></ruby>の<button type="button" data-jump-vocab="w_20261221_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>未明<rt>みめい</rt></ruby></button>にかけて<ruby>関東<rt>かんとう</rt></ruby>の<ruby>平野部<rt>へいやぶ</rt></ruby>でも<ruby>雪<rt>ゆき</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>り、<ruby>宇都宮<rt>うつのみや</rt></ruby>で<ruby>最大<rt>さいだい</rt></ruby>4cmの<ruby>積雪<rt>せきせつ</rt></ruby>となりました。<ruby>朝<rt>あさ</rt></ruby>は<button type="button" data-jump-vocab="w_20261221_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>冷<rt>ひ</rt></ruby>え<ruby>込<rt>こ</rt></ruby>み</button>が<ruby>続<rt>つづ</rt></ruby>くため、<ruby>路面凍結<rt>ろめんとうけつ</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。',
+            summaryZh:
+              '受南岸低氣壓影響，20 日晚間至 21 日凌晨日本關東平地降下雪花與雨夾雪，栃木縣宇都宮觀測到最大 4 公分積雪，東京市中心則未觀測到積雪。由於今晨持續低溫寒冷，氣象單位提醒通勤與上學民眾留意潮濕路面結冰打滑。'
+          },
+          {
+            titleZh: '山陽新幹線小倉站至博多站今早因訊號異常暫停行駛',
+            titleJa: '山陽新幹線 小倉駅～博多駅間で運転見合わせ 信号トラブルの影響',
+            category: '交通・社會',
+            sourceName: 'FNNプライムオンライン（関西テレビ）',
+            sourceUrl: 'https://www.fnn.jp/articles/-/1175431',
+            summaryJaHtml:
+              'JR<ruby>西日本<rt>にしにほん</rt></ruby>によると、<ruby>山陽新幹線<rt>さんようしんかんせん</rt></ruby>は<ruby>小倉駅<rt>こくらえき</rt></ruby>〜<ruby>博多駅間<rt>はかたえきかん</rt></ruby>の<ruby>信号<rt>しんごう</rt></ruby>トラブルの<ruby>影響<rt>えいきょう</rt></ruby>で、21<ruby>日朝<rt>にちあさ</rt></ruby>から<ruby>同区間<rt>どうくかん</rt></ruby>で<ruby>運転<rt>うんてん</rt></ruby>を<button type="button" data-jump-vocab="w_20261221_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>見合<rt>みあ</rt></ruby>わせています</button>。<ruby>運転再開<rt>うんてんさいかい</rt></ruby>は<ruby>早<rt>はや</rt></ruby>くとも<ruby>午前<rt>ごぜん</rt></ruby>9<ruby>時以降<rt>じいこう</rt></ruby>の<ruby>見込<rt>みこ</rt></ruby>みです。',
+            summaryZh:
+              '據 JR 西日本通報，山陽新幹線因小倉站至博多站區間發生訊號故障，自今日（21 日）上午起暫停該區間列車行駛，預計最快須待上午 9 時過後才會陸續恢復通車。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261221_1',
+            kanji: '未明',
+            kana: 'みめい',
+            romaji: 'mimei',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['み', 'め', 'い'],
+            pitchPattern: [0, 1, 1],
+            meaning: '凌晨、天亮前（氣象廳定義為 0 時至 3 時左右）',
+            pronunciationTip:
+              '日本新聞時間用語必背！依序為「未明（0〜3時）」→「明け方（あけがた，3〜6時）」→「朝（6〜9時）」，氣象與突發事件報導幾乎天天出現。',
+            exampleJa: '南岸低気圧の影響で、20日(日)の夜から21日(月)の未明にかけて、関東の平野部でも雪やみぞれが降りました。',
+            exampleJaHtml:
+              '<ruby>南岸低気圧<rt>なんがんていきあつ</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>で、20<ruby>日<rt>にち</rt></ruby>(<ruby>日<rt>にち</rt></ruby>)の<ruby>夜<rt>よる</rt></ruby>から21<ruby>日<rt>にち</rt></ruby>(<ruby>月<rt>げつ</rt></ruby>)の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>未明<rt>みめい</rt></ruby></span>にかけて、<ruby>関東<rt>かんとう</rt></ruby>の<ruby>平野部<rt>へいやぶ</rt></ruby>でも<ruby>雪<rt>ゆき</rt></ruby>やみぞれが<ruby>降<rt>ふ</rt></ruby>りました。',
+            exampleZh: '受南岸低氣壓影響，從 20 日（週日）晚間到 21 日（週一）凌晨，關東平地也降下了雪與雨夾雪。',
+            sourceName: 'ウェザーニュース'
+          },
+          {
+            id: 'w_20261221_2',
+            kanji: '冷え込み',
+            kana: 'ひえこみ',
+            romaji: 'hiekomi',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['ひ', 'え', 'こ', 'み'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '氣溫驟降、嚴寒、寒意（名詞化自動詞「冷え込む」）',
+            pronunciationTip:
+              '冬天聊天與看日本氣象預報必備！「今朝は冷え込みが厳しいですね（今天早上好冷喔）」；在財經新聞也可比喻「景気の冷え込み（景氣低迷）」。',
+            exampleJa: 'ただ、21日(月)の朝は冷え込みが続くため、濡れた路面が凍るおそれがあります。',
+            exampleJaHtml:
+              'ただ、21<ruby>日<rt>にち</rt></ruby>(<ruby>月<rt>げつ</rt></ruby>)の<ruby>朝<rt>あさ</rt></ruby>は<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>冷<rt>ひ</rt></ruby>え<ruby>込<rt>こ</rt></ruby>み</span>が<ruby>続<rt>つづ</rt></ruby>くため、<ruby>濡<rt>ぬ</rt></ruby>れた<ruby>路面<rt>ろめん</rt></ruby>が<ruby>凍<rt>こお</rt></ruby>るおそれがあります。',
+            exampleZh: '不過由於 21 日（週一）早晨持續低溫寒冷，潮濕的路面仍有結冰的風險。',
+            sourceName: 'ウェザーニュース'
+          },
+          {
+            id: 'w_20261221_3',
+            kanji: '見合わせる',
+            kana: 'みあわせる',
+            romaji: 'miawaseru',
+            pos: '動詞（一段）',
+            pitchType: '4型 中高型',
+            moras: ['み', 'あ', 'わ', 'せ', 'る'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '暫停、暫緩、延期（列車行駛、計畫實施、政策決定等）',
+            pronunciationTip:
+              '去日本自由行必懂！車站廣播「運転を見合わせております（目前暫停行駛）」；名詞形為「運転見合わせ」。財經新聞也常用「利上げを見合わせる（暫緩升息）」。',
+            exampleJa: '山陽新幹線は小倉駅～博多駅間の信号トラブルの影響で、きょう21日朝から小倉駅～博多駅間で運転を見合わせています。',
+            exampleJaHtml:
+              '<ruby>山陽新幹線<rt>さんようしんかんせん</rt></ruby>は<ruby>小倉駅<rt>こくらえき</rt></ruby>～<ruby>博多駅間<rt>はかたえきかん</rt></ruby>の<ruby>信号<rt>しんごう</rt></ruby>トラブルの<ruby>影響<rt>えいきょう</rt></ruby>で、きょう21<ruby>日朝<rt>にちあさ</rt></ruby>から<ruby>小倉駅<rt>こくらえき</rt></ruby>～<ruby>博多駅間<rt>はかたえきかん</rt></ruby>で<ruby>運転<rt>うんてん</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>見合<rt>みあ</rt></ruby>わせています</span>。',
+            exampleZh: '山陽新幹線受小倉站至博多站間訊號故障影響，自今日 21 日上午起暫停該區間列車行駛。',
+            sourceName: 'FNNプライムオンライン（関西テレビ）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261220',
+        vol: '15',
+        date: '2026-12-20',
+        dateDisplay: '2026年12月20日（日）',
+        title: '日本 2027 年賀年卡今日起受理寄送・全國高校驛傳京都鳴槍開跑',
+        articles: [
+          {
+            titleZh: '日本郵政今日起受理 2027 年賀年卡寄送，元旦送達建議 12 月 27 日前投遞',
+            titleJa: '日本郵便、12月20日から2027年用の年賀状引き受け開始 元日配達は27日までに',
+            category: '生活・文化',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）',
+            sourceUrl: 'https://kyodonewsprwire.jp/corp/shioj/13442/',
+            summaryJaHtml:
+              '<ruby>日本郵便<rt>にほんゆうびん</rt></ruby>は2026<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>20<ruby>日<rt>にち</rt></ruby>から、2027<ruby>年用<rt>ねんよう</rt></ruby>の<ruby>年賀状<rt>ねんがじょう</rt></ruby>の<button type="button" data-jump-vocab="w_20261220_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>引<rt>ひ</rt></ruby>き<ruby>受<rt>う</rt></ruby>け</button>を<ruby>始<rt>はじ</rt></ruby>めます。<ruby>元日<rt>がんじつ</rt></ruby>に<ruby>届<rt>とど</rt></ruby>けたい<ruby>場合<rt>ばあい</rt></ruby>は27<ruby>日<rt>にち</rt></ruby>までが<ruby>差<rt>さ</rt></ruby>し<ruby>出<rt>だ</rt></ruby>す<button type="button" data-jump-vocab="w_20261220_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>目安<rt>めやす</rt></ruby></button>で、<ruby>昨年<rt>さくねん</rt></ruby>より<ruby>遅<rt>おそ</rt></ruby>くなっています。',
+            summaryZh:
+              '日本郵政自今日（12 月 20 日）起正式受理 2027 年賀年卡（年賀状）寄送，並呼籲希望在元旦當天送達的民眾盡量於 12 月 27 日前投遞。今年不論受理起跑日或投遞參考期限皆較去年稍晚，元旦假期將安排於 1 月 1 日與 1 月 3 日進行賀年卡投遞。'
+          },
+          {
+            titleZh: '日本「全國高校驛傳 2026」今日京都鳴槍！男女各 58 校競速，NHK 全程轉播',
+            titleJa: '全国高校駅伝2026 きょう京都で号砲 男女とも58校が出場、周辺は交通規制',
+            category: '體育・傳統',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）',
+            sourceUrl: 'https://kyodonewsprwire.jp/corp/shioj/13457/',
+            summaryJaHtml:
+              '<ruby>全国高等学校駅伝競走大会<rt>ぜんこくこうとうがっこうえきでんきょうそうたいかい</rt></ruby>は12<ruby>月<rt>がつ</rt></ruby>20<ruby>日<rt>にち</rt></ruby>、<ruby>京都市<rt>きょうとし</rt></ruby>で<ruby>開<rt>ひら</rt></ruby>かれ、<ruby>男女<rt>だんじょ</rt></ruby>とも58<ruby>校<rt>こう</rt></ruby>が<ruby>出場<rt>しゅつじょう</rt></ruby>します。コース<ruby>周辺<rt>しゅうへん</rt></ruby>では<ruby>交通規制<rt>こうつうきせい</rt></ruby>が行われ、<ruby>事務局<rt>じむきょく</rt></ruby>は<ruby>車<rt>くるま</rt></ruby>での<ruby>来場<rt>らいじょう</rt></ruby>を<button type="button" data-jump-vocab="w_20261220_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>控<rt>ひか</rt></ruby>える</button>よう<ruby>呼<rt>よ</rt></ruby>びかけています。',
+            summaryZh:
+              '日本年末體壇經典賽事「全國高校驛傳（馬拉松接力賽）」今日於京都盛大登場，女子組 5 區間 21.0975 公里、男子組 7 區間 42.195 公里，男女各有 58 校參賽並由 NHK 現場轉播。賽事期間賽道周邊實施交通管制，主辦單位呼籲觀賽民眾避免開車前往。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261220_1',
+            kanji: '引き受け',
+            kana: 'ひきうけ',
+            romaji: 'hikiuke',
+            pos: '名詞・動詞（引き受ける）',
+            pitchType: '0型 平板型',
+            moras: ['ひ', 'き', 'う', 'け'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '受理、收件、承接（郵件、委託、工作任務等）',
+            pronunciationTip:
+              '動詞形「引き受ける（ひきうける）」在職場與日常生活都非常高頻，如「仕事を引き受ける（接下工作）」、「年賀状の引き受けを始める（開始受理賀年卡收件）」。',
+            exampleJa: '日本郵便は2026年12月20日（日）から、2027年用の年賀状の引き受けを始める。',
+            exampleJaHtml:
+              '<ruby>日本郵便<rt>にほんゆうびん</rt></ruby>は2026<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>20<ruby>日<rt>にち</rt></ruby>（<ruby>日<rt>にち</rt></ruby>）から、2027<ruby>年用<rt>ねんよう</rt></ruby>の<ruby>年賀状<rt>ねんがじょう</rt></ruby>の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>引<rt>ひ</rt></ruby>き<ruby>受<rt>う</rt></ruby>け</span>を<ruby>始<rt>はじ</rt></ruby>める。',
+            exampleZh: '日本郵政自 2026 年 12 月 20 日（週日）起，開始受理 2027 年用賀年卡的寄送收件。',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）'
+          },
+          {
+            id: 'w_20261220_2',
+            kanji: '目安',
+            kana: 'めやす',
+            romaji: 'meyasu',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['め', 'や', 'す'],
+            pitchPattern: [0, 1, 1],
+            meaning: '參考標準、大致基準、目標期限',
+            pronunciationTip:
+              '「め」低、「やす」高；生活中超實用，常用於「時間の目安（大概所需時間）」、「費用の目安（費用參考基準）」、「〜を目安にする（以……作為參考基準）」。',
+            exampleJa: '引受開始日も差し出す目安も昨年より遅い。',
+            exampleJaHtml:
+              '<ruby>引受開始日<rt>ひきうけかいしび</rt></ruby>も<ruby>差<rt>さ</rt></ruby>し<ruby>出<rt>だ</rt></ruby>す<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>目安<rt>めやす</rt></ruby></span>も<ruby>昨年<rt>さくねん</rt></ruby>より<ruby>遅<rt>おそ</rt></ruby>い。',
+            exampleZh: '不論受理開始日或投遞的參考期限，都比去年來得晚。',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）'
+          },
+          {
+            id: 'w_20261220_3',
+            kanji: '控える',
+            kana: 'ひかえる',
+            romaji: 'hikaeru',
+            pos: '動詞（一段）',
+            pitchType: '3型 中高型',
+            moras: ['ひ', 'か', 'え', 'る'],
+            pitchPattern: [0, 1, 1, 0],
+            meaning: '避免、克制、節制不做；另可表示「即將迎來、迫近」',
+            pronunciationTip:
+              '一詞兩大必考義：① 避免／節制（如「車での来場を控える（避免開車前來）」、「甘いものを控える（少吃甜食）」）；② 即將迎來（如「試験を控える（面臨考試在即）」）。',
+            exampleJa: '西京極総合運動公園内とその周辺には駐車できず、大会事務局は車での来場を控えるよう呼びかけている。',
+            exampleJaHtml:
+              '<ruby>西京極総合運動公園内<rt>にしきょうごくそうごううんどうこうえんない</rt></ruby>とその<ruby>周辺<rt>しゅうへん</rt></ruby>には<ruby>駐車<rt>ちゅうしゃ</rt></ruby>できず、<ruby>大会事務局<rt>たいかいじむきょく</rt></ruby>は<ruby>車<rt>くるま</rt></ruby>での<ruby>来場<rt>らいじょう</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>控<rt>ひか</rt></ruby>える</span>よう<ruby>呼<rt>よ</rt></ruby>びかけている。',
+            exampleZh: '西京極綜合運動公園內及其周邊禁止停車，大會事務局呼籲民眾避免開車前來。',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261219',
+        vol: '14',
+        date: '2026-12-19',
+        dateDisplay: '2026年12月19日（土）',
+        title: '東京警視廳年末特別警戒巡視歌舞伎町・JUMP FESTA 2027 幕張登場',
+        articles: [
+          {
+            titleZh: '東京警視廳展開「年末年初特別警戒」，警視總監率領志工巡視新宿歌舞伎町',
+            titleJa: '「特別警戒」警視総監が歌舞伎町をパトロール 延べ19万人の警察官を動員',
+            category: '社會・治安',
+            sourceName: 'ANNnewsCH（YouTube）',
+            sourceUrl: 'https://www.youtube.com/watch?v=34CMiwhAd28',
+            summaryJaHtml:
+              '<ruby>年末年始<rt>ねんまつねんし</rt></ruby>にかけて<button type="button" data-jump-vocab="w_20261219_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>繁華街<rt>はんかがい</rt></ruby></button>の<ruby>防犯対策<rt>ぼうはんたいさく</rt></ruby>を<ruby>強化<rt>きょうか</rt></ruby>する「<ruby>特別警戒<rt>とくべつけいかい</rt></ruby>」が<ruby>始<rt>はじ</rt></ruby>まりました。<ruby>警視庁<rt>けいしちょう</rt></ruby>は<ruby>延<rt>の</rt></ruby>べ19<ruby>万人<rt>まんにん</rt></ruby>の<ruby>警察官<rt>けいさつかん</rt></ruby>を<ruby>動員<rt>どういん</rt></ruby>し、<ruby>特殊詐欺対策<rt>とくしゅさぎたいさく</rt></ruby>や<ruby>悪質<rt>あくしつ</rt></ruby>な<ruby>客引<rt>きゃくひ</rt></ruby>きを<button type="button" data-jump-vocab="w_20261219_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>取<rt>と</rt></ruby>り<ruby>締<rt>し</rt></ruby>まります</button>。',
+            summaryZh:
+              '因應年末年初人潮高峰，東京警視廳自 12 月 15 日至明年 1 月 3 日展開為期 20 天的「年末年初特別警戒」，累計動員約 19 萬人次警力。警視總監筒井洋樹並率領約 150 名社區防犯志工巡視新宿歌舞伎町，加強盤查防範特殊詐騙與取締惡質拉客。'
+          },
+          {
+            titleZh: '集英社年度盛事「JUMP FESTA 2027」今明兩天於幕張展覽館開展，三大舞台全程直播',
+            titleJa: '集英社「ジャンプフェスタ2027」幕張メッセで開幕 3ステージ全番組をライブ配信',
+            category: '動漫・活動',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）',
+            sourceUrl: 'https://kyodonewsprwire.jp/corp/shioj/13423/',
+            summaryJaHtml:
+              '<ruby>集英社<rt>しゅうえいしゃ</rt></ruby>は12<ruby>月<rt>がつ</rt></ruby>19<ruby>日<rt>にち</rt></ruby>・20<ruby>日<rt>にち</rt></ruby>、<ruby>幕張<rt>まくはり</rt></ruby>メッセで「ジャンプフェスタ2027」を<ruby>開<rt>ひら</rt></ruby>きます。<ruby>小学生以上<rt>しょうがくせいいじょう</rt></ruby>の<button type="button" data-jump-vocab="w_20261219_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>来場者<rt>らいじょうしゃ</rt></ruby></button>は<ruby>電子<rt>でんし</rt></ruby>チケットと<ruby>本人確認書類<rt>ほんにんかくにんしょるい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>で、3つのステージはYouTubeなどで<ruby>生配信<rt>なまはいしん</rt></ruby>されます。',
+            summaryZh:
+              '集英社年度大型動漫盛會「JUMP FESTA 2027」於今明兩天（12 月 19、20 日）在千葉幕張展覽館盛大舉行。小學生以上進場參觀者須出示電子票券與身分證明文件，三大主舞台全數節目亦同步於 YouTube「Jump 頻道」與 ABEMA 免費直播。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261219_1',
+            kanji: '繁華街',
+            kana: 'はんかがい',
+            romaji: 'hankagai',
+            pos: '名詞',
+            pitchType: '3型 中高型',
+            moras: ['は', 'ん', 'か', 'が', 'い'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '繁華商業區、鬧區',
+            pronunciationTip:
+              '注意「街」在這裡濁音化成「がい」（不是かい）；旅日與新聞都極常見，指新宿歌舞伎町、澀谷、道頓堀等商店與餐廳密集的熱鬧街區。',
+            exampleJa: '年末年始にかけて繁華街の防犯対策などを強化する「特別警戒」が始まりました。',
+            exampleJaHtml:
+              '<ruby>年末年始<rt>ねんまつねんし</rt></ruby>にかけて<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>繁華街<rt>はんかがい</rt></ruby></span>の<ruby>防犯対策<rt>ぼうはんたいさく</rt></ruby>などを<ruby>強化<rt>きょうか</rt></ruby>する「<ruby>特別警戒<rt>とくべつけいかい</rt></ruby>」が<ruby>始<rt>はじ</rt></ruby>まりました。',
+            exampleZh: '旨在強化年末年初鬧區防犯措施的「特別警戒」正式展開。',
+            sourceName: 'ANNnewsCH（YouTube）'
+          },
+          {
+            id: 'w_20261219_2',
+            kanji: '取り締まる',
+            kana: 'とりしまる',
+            romaji: 'torishimaru',
+            pos: '動詞（五段）',
+            pitchType: '4型 中高型',
+            moras: ['と', 'り', 'し', 'ま', 'る'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '取締、嚴格查緝、管制',
+            pronunciationTip:
+              '第 2～4 拍「り・し・ま」高音，最後「る」降調；名詞形為「取り締まり（とりしまり，取締行動）」，常見於「交通違反を取り締まる（取締交通違規）」、「悪質な客引きを取り締まる（取締惡質拉客）」。',
+            exampleJa: '特殊詐欺やトウクリュウ犯罪対策として、職務質問の強化や悪質な客引きを取り締まります。',
+            exampleJaHtml:
+              '<ruby>特殊詐欺<rt>とくしゅさぎ</rt></ruby>やトウクリュウ<ruby>犯罪対策<rt>はんざいたいさく</rt></ruby>として、<ruby>職務質問<rt>しょくむしつもん</rt></ruby>の<ruby>強化<rt>きょうか</rt></ruby>や<ruby>悪質<rt>あくしつ</rt></ruby>な<ruby>客引<rt>きゃくひ</rt></ruby>きを<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>取<rt>と</rt></ruby>り<ruby>締<rt>し</rt></ruby>まります</span>。',
+            exampleZh: '作為防範特殊詐騙與匿名流動型犯罪的對策，將加強盤查並取締惡質拉客行為。',
+            sourceName: 'ANNnewsCH（YouTube）'
+          },
+          {
+            id: 'w_20261219_3',
+            kanji: '来場者',
+            kana: 'らいじょうしゃ',
+            romaji: 'raijōsha',
+            pos: '名詞',
+            pitchType: '3型 中高型',
+            moras: ['ら', 'い', 'じょ', 'う', 'しゃ'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '進場參觀者、到場來賓、入場觀眾',
+            pronunciationTip:
+              '「来場（らいじょう，來到會場）」加上接尾詞「者（しゃ）」；去日本看展覽、演唱會或動漫展時公告上一定會看到，例如「来場者特典（入場特典）」。',
+            exampleJa: '小学生以上の来場者は、電子チケットと本人確認書類が必要だ。',
+            exampleJaHtml:
+              '<ruby>小学生以上<rt>しょうがくせいいじょう</rt></ruby>の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>来場者<rt>らいじょうしゃ</rt></ruby></span>は、<ruby>電子<rt>でんし</rt></ruby>チケットと<ruby>本人確認書類<rt>ほんにんかくにんしょるい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>だ。',
+            exampleZh: '小學生以上的進場參觀者，須備妥電子票券與身分證明文件。',
+            sourceName: '共同通信PRワイヤー（汐塾ニュース）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261218',
+        vol: '13',
+        date: '2026-12-18',
+        dateDisplay: '2026年12月18日（金）',
+        title: '新海誠新作《窗》2027 年上映・東京淺草「羽子板市」歲末登場',
+        articles: [
+          {
+            titleZh: '新海誠睽違 5 年動畫新作《窗》確定 2027 年上映，15 歲稻垣來泉聲演女主角',
+            titleJa: '新海誠の最新作「窓」2027年公開決定 ヒロインは稲垣来泉、ビジュアル解禁',
+            category: '動畫・文化',
+            sourceName: '映画ナタリー',
+            sourceUrl: 'https://natalie.mu/eiga/news/703281',
+            summaryJaHtml:
+              '<ruby>新海誠<rt>しんかいまこと</rt></ruby><ruby>監督<rt>かんとく</rt></ruby>の<ruby>最新作<rt>さいしんさく</rt></ruby>『<ruby>窓<rt>まど</rt></ruby>』が2027<ruby>年<rt>ねん</rt></ruby>に<ruby>公開<rt>こうかい</rt></ruby>されることが<ruby>発表<rt>はっぴょう</rt></ruby>されました。<ruby>前作<rt>ぜんさく</rt></ruby>『すずめの<ruby>戸締<rt>とじ</rt></ruby>まり』でテーマに1つの<button type="button" data-jump-vocab="w_20261218_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>区切<rt>くぎ</rt></ruby>り</button>をつけたと<ruby>語<rt>かた</rt></ruby>り、<ruby>新作<rt>しんさく</rt></ruby>はこれまででもっとも<button type="button" data-jump-vocab="w_20261218_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>壮大<rt>そうだい</rt></ruby></button>な<ruby>作品<rt>さくひん</rt></ruby>になると<ruby>明<rt>あ</rt></ruby>かしています。',
+            summaryZh:
+              '日本動畫導演新海誠繼《鈴芽之旅》後睽違 5 年推出最新劇場版動畫《窗（窓）》，宣布將於 2027 年上映，並從約 1,400 人試鏡中選出 15 歲演員稻垣來泉為女主角配音。新海誠表示，前作讓他為長年描繪的主題畫下階段性句點，新作將是橫跨數千年尺度的個人最宏大作品。'
+          },
+          {
+            titleZh: '點綴日本歲末的東京淺草寺「羽子板市」登場，吸引大批民眾感受年末氣息',
+            titleJa: '年の瀬を彩る「羽子板市」始まる 東京・浅草',
+            category: '傳統・生活',
+            sourceName: 'ANNnewsCH（YouTube）',
+            sourceUrl: 'https://www.youtube.com/watch?v=9hOK9yMR-Ns',
+            summaryJaHtml:
+              '<ruby>東京<rt>とうきょう</rt></ruby>・<ruby>浅草<rt>あさくさ</rt></ruby>で<button type="button" data-jump-vocab="w_20261218_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>年<rt>とし</rt></ruby>の<ruby>瀬<rt>せ</rt></ruby></button>を<ruby>彩<rt>いろど</rt></ruby>る<ruby>恒例<rt>こうれい</rt></ruby>の「<ruby>羽子板市<rt>はごいたいち</rt></ruby>」が<ruby>始<rt>はじ</rt></ruby>まりました。<ruby>多<rt>おお</rt></ruby>くの<ruby>参拝者<rt>さんぱいしゃ</rt></ruby>が<ruby>訪<rt>おとず</rt></ruby>れ、<ruby>浅草<rt>あさくさ</rt></ruby>の<ruby>年末<rt>ねんまつ</rt></ruby>ならではの<ruby>雰囲気<rt>ふんいき</rt></ruby>を<ruby>味<rt>あじ</rt></ruby>わっています。',
+            summaryZh:
+              '東京淺草寺點綴歲末的傳統市集「羽子板市」今日熱鬧登場，眾多參拜者與遊客齊聚淺草，挑選繪有歌舞伎與年度話題人物的吉祥羽子板，感受日本年末獨有的節慶氛圍。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261218_1',
+            kanji: '壮大',
+            kana: 'そうだい',
+            romaji: 'sōdai',
+            pos: '形容動詞（ナ形容詞）',
+            pitchType: '0型 平板型',
+            moras: ['そ', 'う', 'だ', 'い'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '宏大、壯闊、規模宏偉',
+            pronunciationTip:
+              '「そう（sō）」為長音，平板型低→高→高→高；修飾名詞時加「な」，如「壮大な作品（宏大的作品）」、「壮大な計画（宏偉的計畫）」。',
+            exampleJa: '僕がこれまで作ってきた作品の中で、もっとも壮大な作品だと思っています。',
+            exampleJaHtml:
+              '<ruby>僕<rt>ぼく</rt></ruby>がこれまで<ruby>作<rt>つく</rt></ruby>ってきた<ruby>作品<rt>さくひん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で、もっとも<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>壮大<rt>そうだい</rt></ruby></span>な<ruby>作品<rt>さくひん</rt></ruby>だと<ruby>思<rt>おも</rt></ruby>っています。',
+            exampleZh: '我認為這是我至今創作過的作品當中，規模最為宏大的一部。',
+            sourceName: '映画ナタリー'
+          },
+          {
+            id: 'w_20261218_2',
+            kanji: '区切り',
+            kana: 'くぎり',
+            romaji: 'kugiri',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['く', 'ぎ', 'り'],
+            pitchPattern: [0, 1, 1],
+            meaning: '階段性句點、分界點、告一段落',
+            pronunciationTip:
+              '最常以「区切りをつける（畫下句點／告一段落）」或「区切りがつく（事情告一段落）」的慣用搭配出現，年底回顧或專案收尾時非常實用！',
+            exampleJa: '4年前に『すずめの戸締まり』を作ったことで、僕自身が描き続けてきたテーマに1つの区切りをつけることができたと思っています。',
+            exampleJaHtml:
+              '4<ruby>年前<rt>ねんまえ</rt></ruby>に『すずめの<ruby>戸締<rt>とじ</rt></ruby>まり』を<ruby>作<rt>つく</rt></ruby>ったことで、<ruby>僕自身<rt>ぼくしじん</rt></ruby>が<ruby>描<rt>えが</rt></ruby>き<ruby>続<rt>つづ</rt></ruby>けてきたテーマに1つの<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>区切<rt>くぎ</rt></ruby>り</span>をつけることができたと<ruby>思<rt>おも</rt></ruby>っています。',
+            exampleZh: '我認為透過四年前製作《鈴芽之旅》，已經為自己一路以來持續描繪的主題畫下一個階段性的句點。',
+            sourceName: '映画ナタリー'
+          },
+          {
+            id: 'w_20261218_3',
+            kanji: '年の瀬',
+            kana: 'としのせ',
+            romaji: 'toshi no se',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['と', 'し', 'の', 'せ'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '歲末、年底（12 月下旬迎向新年的時節）',
+            pronunciationTip:
+              '「瀬」原指水流湍急處，比喻年底忙碌又難以跨越的關口；12 月中下旬的日本新聞幾乎天天看得到「年の瀬を彩る（點綴歲末）」、「年の瀬を迎える（迎接歲末）」。',
+            exampleJa: '年の瀬を彩る「羽子板市」始まる 東京・浅草。',
+            exampleJaHtml:
+              '<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>年<rt>とし</rt></ruby>の<ruby>瀬<rt>せ</rt></ruby></span>を<ruby>彩<rt>いろど</rt></ruby>る「<ruby>羽子板市<rt>はごいたいち</rt></ruby>」<ruby>始<rt>はじ</rt></ruby>まる <ruby>東京<rt>とうきょう</rt></ruby>・<ruby>浅草<rt>あさくさ</rt></ruby>。',
+            exampleZh: '點綴歲末的「羽子板市」在東京淺草開幕。',
+            sourceName: 'ANNnewsCH（YouTube）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261217',
+        vol: '12',
+        date: '2026-12-17',
+        dateDisplay: '2026年12月17日（木）',
+        title: '「統合大韓航空」今日成立・東京股市受美股反彈東風買盤領先',
+        articles: [
+          {
+            titleZh: '大韓航空完成與韓亞航空合併，「統合大韓航空」今日正式成立',
+            titleJa: '大韓航空、アシアナ統合を終え「統合大韓航空」を発足 便名は大韓航空に統一',
+            category: '國際・航空',
+            sourceName: '共同通信（OANDA）',
+            sourceUrl: 'https://www.oanda.jp/lab-education/market_news/kn_2026121701000224/',
+            summaryJaHtml:
+              '<ruby>韓国<rt>かんこく</rt></ruby><ruby>航空業界<rt>こうくうぎょうかい</rt></ruby>トップの<ruby>大韓航空<rt>だいかんこうくう</rt></ruby>は17<ruby>日<rt>にち</rt></ruby>、<ruby>同<rt>どう</rt></ruby>2<ruby>位<rt>い</rt></ruby>だったアシアナ<ruby>航空<rt>こうくう</rt></ruby>との<ruby>企業統合<rt>きぎょうとうごう</rt></ruby>を<ruby>終<rt>お</rt></ruby>え、「<ruby>統合大韓航空<rt>とうごうだいかんこうくう</rt></ruby>」を<button type="button" data-jump-vocab="w_20261217_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>発足<rt>ほっそく</rt></ruby></button>させました。アシアナブランドはなくなり、<ruby>航空便名<rt>こうくうびんめい</rt></ruby>は<ruby>大韓航空<rt>だいかんこうくう</rt></ruby>に<ruby>統一<rt>とういつ</rt></ruby>されます。',
+            summaryZh:
+              '韓國航空業龍頭大韓航空於今日（17 日）正式完成與原排名第二的韓亞航空之企業合併，「統合大韓航空」正式成立。韓亞航空品牌隨之走入歷史，今後所有航班代號全面統一為大韓航空。'
+          },
+          {
+            titleZh: '道瓊終結連跌強彈，美股順風激勵東京股市開盤買盤領先',
+            titleJa: '東京株式（寄り付き）＝買い先行、米株高が追い風 ダウ平均は6日ぶり反発',
+            category: '財經・市場',
+            sourceName: 'みんかぶFX',
+            sourceUrl: 'https://fx.minkabu.jp/news/387385',
+            summaryJaHtml:
+              '17<ruby>日<rt>にち</rt></ruby>の<ruby>東京株式市場<rt>とうきょうかぶしきしじょう</rt></ruby>は、<ruby>米株高<rt>べいかぶだか</rt></ruby>が<button type="button" data-jump-vocab="w_20261217_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>追<rt>お</rt></ruby>い<ruby>風<rt>かぜ</rt></ruby></button>となり<ruby>買<rt>か</rt></ruby>い<ruby>先行<rt>せんこう</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>まりました。<ruby>前日<rt>ぜんじつ</rt></ruby>の<ruby>米国市場<rt>べいこくしじょう</rt></ruby>ではダウ<ruby>平均<rt>へいきん</rt></ruby>が6<ruby>日<rt>か</rt></ruby>ぶりに<button type="button" data-jump-vocab="w_20261217_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>反発<rt>はんぱつ</rt></ruby></button>し、ナスダックも<ruby>大幅高<rt>おおはばだか</rt></ruby>となりました。',
+            summaryZh:
+              '受美股道瓊工業指數終結連跌、時隔 6 個交易日反彈收高 323 點且那斯達克指數大幅走揚的順風帶動，今日東京股市開盤買盤領先，市場恐慌指數與警戒情緒顯著降溫。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261217_1',
+            kanji: '発足する',
+            kana: 'ほっそくする',
+            romaji: 'hossoku suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['ほ', 'っ', 'そ', 'く'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '成立、正式啟動（新公司、新組織、內閣、專案團隊等）',
+            pronunciationTip:
+              '注意 NHK 標準讀音是「ほっそく」（不是はっそく）！促音「っ」停頓一拍後接「そく」，常見於「新会社が発足する（新公司成立）」、「内閣が発足する（內閣上路）」。',
+            exampleJa: '大韓航空は17日、同2位だったアシアナ航空との企業統合を終え「統合大韓航空」を発足させた。',
+            exampleJaHtml:
+              '<ruby>大韓航空<rt>だいかんこうくう</rt></ruby>は17<ruby>日<rt>にち</rt></ruby>、<ruby>同<rt>どう</rt></ruby>2<ruby>位<rt>い</rt></ruby>だったアシアナ<ruby>航空<rt>こうくう</rt></ruby>との<ruby>企業統合<rt>きぎょうとうごう</rt></ruby>を<ruby>終<rt>お</rt></ruby>え「<ruby>統合大韓航空<rt>とうごうだいかんこうくう</rt></ruby>」を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>発足<rt>ほっそく</rt></ruby></span>させた。',
+            exampleZh: '大韓航空於 17 日完成與原居第二的韓亞航空之企業合併，正式成立「統合大韓航空」。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261217_2',
+            kanji: '追い風',
+            kana: 'おいかぜ',
+            romaji: 'oikaze',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['お', 'い', 'か', 'ぜ'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '順風、有利條件、利多東風',
+            pronunciationTip:
+              '本義為背後吹來的順風，新聞中極常比喻有利情勢（如「円安が追い風になる」）；反義詞是「向かい風（むかいかぜ，逆風、不利條件）」，可成對記起來！',
+            exampleJa: '東京株式（寄り付き）＝買い先行、米株高が追い風。',
+            exampleJaHtml:
+              '<ruby>東京株式<rt>とうきょうかぶしき</rt></ruby>（<ruby>寄<rt>よ</rt></ruby>り<ruby>付<rt>つ</rt></ruby>き）＝<ruby>買<rt>か</rt></ruby>い<ruby>先行<rt>せんこう</rt></ruby>、<ruby>米株高<rt>べいかぶだか</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>追<rt>お</rt></ruby>い<ruby>風<rt>かぜ</rt></ruby></span>。',
+            exampleZh: '東京股市開盤買盤領先，美股上漲成為順風利多。',
+            sourceName: 'みんかぶFX'
+          },
+          {
+            id: 'w_20261217_3',
+            kanji: '反発',
+            kana: 'はんぱつ',
+            romaji: 'hanpatsu',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['は', 'ん', 'ぱ', 'つ'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '反彈（股價止跌回升）；反對、反彈（民意、輿論）',
+            pronunciationTip:
+              '「ん」後面發生半濁音變化念「ぱ」（hanpatsu），平板型低→高→高→高；在財經新聞表示股價反彈，在政治社會新聞則表示反對聲浪（如「強い反発を招く」）。',
+            exampleJa: 'ダウ平均は6日ぶり反発、ナスダックも大幅高。',
+            exampleJaHtml:
+              'ダウ<ruby>平均<rt>へいきん</rt></ruby>は6<ruby>日<rt>か</rt></ruby>ぶり<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>反発<rt>はんぱつ</rt></ruby></span>、ナスダックも<ruby>大幅高<rt>おおはばだか</rt></ruby>。',
+            exampleZh: '道瓊工業指數時隔 6 個交易日反彈，那斯達克指數也大幅走高。',
+            sourceName: 'みんかぶFX'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261216',
+        vol: '11',
+        date: '2026-12-16',
+        dateDisplay: '2026年12月16日（水）',
+        title: 'G20 高市外交與美中博弈・歐元紙鈔逾 25 年首度全面改版',
+        articles: [
+          {
+            titleZh: 'G20「高市外交」焦點：牽制重要礦物出口管制、緊盯美中會談走向',
+            titleJa: 'G20での“高市外交” 重要鉱物の輸出規制を牽制、米中会談の行方が焦点',
+            category: '政治・外交',
+            sourceName: 'FNNプライムオンライン',
+            sourceUrl: 'https://www.fnn.jp/articles/-/1172319',
+            summaryJaHtml:
+              'G20の<ruby>会議<rt>かいぎ</rt></ruby>で<ruby>高市総理<rt>たかいちそうり</rt></ruby>は「<ruby>重要鉱物<rt>じゅうようこうぶつ</rt></ruby>の<ruby>恣意的<rt>しいてき</rt></ruby>な<ruby>輸出規制<rt>ゆしゅつきせい</rt></ruby>は、<ruby>世界経済<rt>せかいけいざい</rt></ruby>に<ruby>不可欠<rt>ふかけつ</rt></ruby>なサプライチェーンを<button type="button" data-jump-vocab="w_20261216_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>脅<rt>おびや</rt></ruby>かす</button>」と<ruby>述<rt>の</rt></ruby>べました。<ruby>今後<rt>こんご</rt></ruby>の<ruby>焦点<rt>しょうてん</rt></ruby>としては、<ruby>台湾問題<rt>たいわんもんだい</rt></ruby>などで<ruby>米中<rt>べいちゅう</rt></ruby>が<button type="button" data-jump-vocab="w_20261216_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>譲歩<rt>じょうほ</rt></ruby></button>し<ruby>合<rt>あ</rt></ruby>わないかが<ruby>挙<rt>あ</rt></ruby>げられています。',
+            summaryZh:
+              '日本首相高市早苗在 G20 峰會上發言指出，對重要礦物實施恣意出口管制將威脅全球經濟不可或缺的供應鏈，被解讀為針對中國的牽制；同時未觸及敏感議題展現克制。政治記者分析，接下來美中首腦會談是否在台灣等議題上相互讓步，將是日本外交的關鍵焦點。'
+          },
+          {
+            titleZh: '歐元問世逾四分之一世紀首度全面改版，新紙鈔設計採「河川與鳥類」主題',
+            titleJa: '新ユーロ紙幣、導入から四半世紀余りで初の全面刷新 デザインは「川と鳥」',
+            category: '國際・經濟',
+            sourceName: 'NHK 国際報道（TVでた蔵）',
+            sourceUrl: 'https://datazoo.jp/tv/%E5%9B%BD%E9%9A%9B%E5%A0%B1%E9%81%93/1912421',
+            summaryJaHtml:
+              'ヨーロッパで<ruby>単一通貨<rt>たんいつつうか</rt></ruby>ユーロの<ruby>導入<rt>どうにゅう</rt></ruby>が<ruby>始<rt>はじ</rt></ruby>まって<ruby>四半世紀余<rt>しはんせいきあま</rt></ruby>りとなり、<ruby>初<rt>はじ</rt></ruby>めて<ruby>全面的<rt>ぜんめんてき</rt></ruby>に<button type="button" data-jump-vocab="w_20261216_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>刷新<rt>さっしん</rt></ruby></button>される<ruby>紙幣<rt>しへい</rt></ruby>のデザインが「<ruby>川<rt>かわ</rt></ruby>と<ruby>鳥<rt>とり</rt></ruby>」に<ruby>発表<rt>はっぴょう</rt></ruby>されました。',
+            summaryZh:
+              '歐洲單一貨幣歐元自導入以來已逾四分之一世紀，官方今日公布首度全面改版的新紙鈔設計，選定象徵自然連結的「河川與鳥類」作為全新視覺主題。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261216_1',
+            kanji: '脅かす',
+            kana: 'おびやかす',
+            romaji: 'obiyakasu',
+            pos: '動詞（五段）',
+            pitchType: '4型 中高型',
+            moras: ['お', 'び', 'や', 'か', 'す'],
+            pitchPattern: [0, 1, 1, 1, 0],
+            meaning: '威脅、危害（安全、生計、地位、供應鏈等）',
+            pronunciationTip:
+              '容易跟「おどかす（嚇唬、恐嚇）」搞混：「おびやかす」偏重抽象的危機與威脅（如「安全を脅かす」「生活を脅かす」），「おどかす」則是直接驚嚇或威嚇人。',
+            exampleJa: '重要鉱物の恣意的な輸出規制について、世界経済に不可欠なサプライチェーンを脅かす。',
+            exampleJaHtml:
+              '<ruby>重要鉱物<rt>じゅうようこうぶつ</rt></ruby>の<ruby>恣意的<rt>しいてき</rt></ruby>な<ruby>輸出規制<rt>ゆしゅつきせい</rt></ruby>について、<ruby>世界経済<rt>せかいけいざい</rt></ruby>に<ruby>不可欠<rt>ふかけつ</rt></ruby>なサプライチェーンを<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>脅<rt>おびや</rt></ruby>かす</span>。',
+            exampleZh: '關於重要礦物的恣意出口管制，將威脅對世界經濟不可或缺的供應鏈。',
+            sourceName: 'FNNプライムオンライン'
+          },
+          {
+            id: 'w_20261216_2',
+            kanji: '譲歩',
+            kana: 'じょうほ',
+            romaji: 'jōho',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '1型 頭高型',
+            moras: ['じょ', 'う', 'ほ'],
+            pitchPattern: [1, 0, 0],
+            meaning: '讓步、妥協',
+            pronunciationTip:
+              '「じょう（jō）」為拗音加長音且第一拍最高，接著「う・ほ」下降；外交與商務談判新聞高頻詞，如「譲歩を引き出す（爭取對方讓步）」、「譲歩し合う（互相讓步）」。',
+            exampleJa: '台湾問題などで米中が譲歩し合わないかがまず焦点。',
+            exampleJaHtml:
+              '<ruby>台湾問題<rt>たいわんもんだい</rt></ruby>などで<ruby>米中<rt>べいちゅう</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>譲歩<rt>じょうほ</rt></ruby></span>し<ruby>合<rt>あ</rt></ruby>わないかがまず<ruby>焦点<rt>しょうてん</rt></ruby>。',
+            exampleZh: '美中雙方是否在台灣問題等議題上相互讓步，是首要焦點。',
+            sourceName: 'FNNプライムオンライン'
+          },
+          {
+            id: 'w_20261216_3',
+            kanji: '刷新する',
+            kana: 'さっしんする',
+            romaji: 'sasshin suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['さ', 'っ', 'し', 'ん'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '全面革新、徹底翻新（設計、制度、形象、體制等）',
+            pronunciationTip:
+              '促音「っ」停頓一拍後接「しん」，整體為平板型低→高→高→高；常見搭配如「デザインを刷新する（全面翻新設計）」、「イメージを刷新する（徹底改變形象）」。',
+            exampleJa: 'ヨーロッパで単一通貨ユーロの導入が始まって四半世紀余りとなり、初めて全面的に刷新される紙幣のデザインが発表された。',
+            exampleJaHtml:
+              'ヨーロッパで<ruby>単一通貨<rt>たんいつつうか</rt></ruby>ユーロの<ruby>導入<rt>どうにゅう</rt></ruby>が<ruby>始<rt>はじ</rt></ruby>まって<ruby>四半世紀余<rt>しはんせいきあま</rt></ruby>りとなり、<ruby>初<rt>はじ</rt></ruby>めて<ruby>全面的<rt>ぜんめんてき</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>刷新<rt>さっしん</rt></ruby></span>される<ruby>紙幣<rt>しへい</rt></ruby>のデザインが<ruby>発表<rt>はっぴょう</rt></ruby>された。',
+            exampleZh: '歐洲單一貨幣歐元導入已逾四分之一世紀，首度全面翻新的紙鈔設計正式公布。',
+            sourceName: 'NHK 国際報道（TVでた蔵）'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261215',
+        vol: '10',
+        date: '2026-12-15',
+        dateDisplay: '2026年12月15日（火）',
+        title: '日本大學生求職時程提前 3 個月・厚勞省調查猛健樂大量寄往對馬島',
+        articles: [
+          {
+            titleZh: '日本政府公布大學生求職新指針：採用甄選提前 3 個月，大三 3 月開跑',
+            titleJa: '大学3年の3月から採用選考開始 就活日程前倒し、政府が指針公表',
+            category: '社會・就業',
+            sourceName: '共同通信（チバテレ＋プラス）',
+            sourceUrl: 'https://www.chiba-tv.com/plus/detail/2026122321805',
+            summaryJaHtml:
+              '<ruby>政府<rt>せいふ</rt></ruby>は15<ruby>日<rt>にち</rt></ruby>、<ruby>大学生<rt>だいがくせい</rt></ruby>の<ruby>就職活動<rt>しゅうしょくかつどう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>するガイドライン（<ruby>指針<rt>ししん</rt></ruby>）を<ruby>公表<rt>こうひょう</rt></ruby>しました。<ruby>日程<rt>にってい</rt></ruby>は<ruby>現行<rt>げんこう</rt></ruby>から3カ月<button type="button" data-jump-vocab="w_20261215_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>前倒<rt>まえだお</rt></ruby>し</button>し、<ruby>大学<rt>だいがく</rt></ruby>3<ruby>年<rt>ねん</rt></ruby>の3<ruby>月<rt>がつ</rt></ruby>から<ruby>採用選考<rt>さいようせんこう</rt></ruby>が<ruby>開始<rt>かいし</rt></ruby>されます。',
+            summaryZh:
+              '日本政府今日公布大學生求職活動（就活）最新指導方針，將企業正式招募甄選時程較現行制度大幅提前 3 個月，改為自大學三年級 3 月起即可展開採用甄選。'
+          },
+          {
+            titleZh: '糖尿病藥物「猛健樂」大量寄往對馬島，厚勞省首度對醫療機構展開訪談調查',
+            titleJa: '「マンジャロ」で医療機関にヒアリング実施へ 対馬への“大量搬入”受け 厚労省',
+            category: '醫療・社會',
+            sourceName: 'KAB 熊本朝日放送',
+            sourceUrl: 'https://www.kab.co.jp/news/article/17133022',
+            summaryJaHtml:
+              '<ruby>不適切<rt>ふてきせつ</rt></ruby>な<ruby>処方<rt>しょほう</rt></ruby>が<ruby>指摘<rt>してき</rt></ruby>されている<ruby>糖尿病治療薬<rt>とうにょうびょうちりょうやく</rt></ruby>「マンジャロ」を<ruby>巡<rt>めぐ</rt></ruby>り、<ruby>厚生労働省<rt>こうせいろうどうしょう</rt></ruby>は<ruby>初<rt>はじ</rt></ruby>めて<ruby>医療機関<rt>いりょうきかん</rt></ruby>へのヒアリングを<ruby>実施<rt>じっし</rt></ruby>します。<ruby>運送業者<rt>うんそうぎょうしゃ</rt></ruby>も<ruby>対応<rt>たいおう</rt></ruby>に<button type="button" data-jump-vocab="w_20261215_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>苦慮<rt>くりょ</rt></ruby></button>しており、<ruby>処方<rt>しょほう</rt></ruby>の<ruby>実態<rt>じったい</rt></ruby>を<button type="button" data-jump-vocab="w_20261215_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>把握<rt>はあく</rt></ruby></button>したいとしています。',
+            summaryZh:
+              '針對糖尿病治療藥物「猛健樂（Mounjaro）」屢傳韓國旅客透過日本診所線上看診、再寄送至鄰近韓國的長崎縣對馬市領取的現象，日本厚生勞動省宣布將首度對配送量最多的東京 4 間與大阪 1 間診所進行訪談調查，以掌握處方實況並回應物流業者疲於應對的困境。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261215_1',
+            kanji: '前倒し',
+            kana: 'まえだおし',
+            romaji: 'maedaoshi',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['ま', 'え', 'だ', 'お', 'し'],
+            pitchPattern: [0, 1, 1, 1, 1],
+            meaning: '提前、提早（行程、計畫、預算執行等）',
+            pronunciationTip:
+              '商務與專案管理必學高頻詞！平板型低→高→高→高→高，常見用法如「スケジュールを前倒しする（把時程提前）」，反義詞為「後ろ倒し（うしろだおし，延後）」。',
+            exampleJa: '政府は15日、大学生の就職活動に関するガイドライン（指針）を公表した。日程は現行から3カ月前倒しし、大学3年の3月から採用選考を開始する。',
+            exampleJaHtml:
+              '<ruby>政府<rt>せいふ</rt></ruby>は15<ruby>日<rt>にち</rt></ruby>、<ruby>大学生<rt>だいがくせい</rt></ruby>の<ruby>就職活動<rt>しゅうしょくかつどう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>するガイドライン（<ruby>指針<rt>ししん</rt></ruby>）を<ruby>公表<rt>こうひょう</rt></ruby>した。<ruby>日程<rt>にってい</rt></ruby>は<ruby>現行<rt>げんこう</rt></ruby>から3カ月<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>前倒<rt>まえだお</rt></ruby>し</span>し、<ruby>大学<rt>だいがく</rt></ruby>3<ruby>年<rt>ねん</rt></ruby>の3<ruby>月<rt>がつ</rt></ruby>から<ruby>採用選考<rt>さいようせんこう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>する。',
+            exampleZh: '政府於 15 日公布大學生求職活動指導方針，時程較現行提前 3 個月，自大學三年級 3 月起開始採用甄選。',
+            sourceName: '共同通信（チバテレ＋プラス）'
+          },
+          {
+            id: 'w_20261215_2',
+            kanji: '苦慮する',
+            kana: 'くりょする',
+            romaji: 'kuryo suru',
+            pos: '動詞（サ變）',
+            pitchType: '1型 頭高型',
+            moras: ['く', 'りょ'],
+            pitchPattern: [1, 0],
+            meaning: '傷腦筋、苦於應對、費盡心思',
+            pronunciationTip:
+              '「く」高、「りょ」低（拗音 ryo）；新聞幾乎固定以「対応に苦慮する（苦於應對）」或「判断に苦慮する（難以抉擇）」的句型登場。',
+            exampleJa: '運送業者も対応に苦慮しており、ヒアリングを通じて処方の実態を把握したい。',
+            exampleJaHtml:
+              '<ruby>運送業者<rt>うんそうぎょうしゃ</rt></ruby>も<ruby>対応<rt>たいおう</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>苦慮<rt>くりょ</rt></ruby></span>しており、ヒアリングを<ruby>通<rt>つう</rt></ruby>じて<ruby>処方<rt>しょほう</rt></ruby>の<ruby>実態<rt>じったい</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>したい。',
+            exampleZh: '物流業者也苦於應對，希望透過訪談調查掌握處方的實際狀況。',
+            sourceName: 'KAB 熊本朝日放送'
+          },
+          {
+            id: 'w_20261215_3',
+            kanji: '把握する',
+            kana: 'はあくする',
+            romaji: 'haaku suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['は', 'あ', 'く'],
+            pitchPattern: [0, 1, 1],
+            meaning: '掌握、確實了解（實況、全貌、數據等）',
+            pronunciationTip:
+              '「は」與「あ」都是 a 母音，念時順暢拉長成兩拍（は低、あく高）；研究與工作報告常用「現状を把握する（掌握現況）」、「実態を把握する（掌握實況）」。',
+            exampleJa: '厚労省は県や運送業者を通じて実態の把握を進めている。',
+            exampleJaHtml:
+              '<ruby>厚労省<rt>こうろうしょう</rt></ruby>は<ruby>県<rt>けん</rt></ruby>や<ruby>運送業者<rt>うんそうぎょうしゃ</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>実態<rt>じったい</rt></ruby>の<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>把握<rt>はあく</rt></ruby></span>を<ruby>進<rt>すす</rt></ruby>めている。',
+            exampleZh: '厚生勞動省正透過縣政府與物流業者著手掌握實際狀況。',
+            sourceName: 'KAB 熊本朝日放送'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261214',
+        vol: '09',
+        date: '2026-12-14',
+        dateDisplay: '2026年12月14日（月）',
+        title: '日本考試 AI 與智慧眼鏡作弊調查・高市首相赴美尋求與川普對話',
+        articles: [
+          {
+            titleZh: '日本調查：線上測驗逾 3 成曾作弊，生成式 AI 與智慧眼鏡違規問題浮現',
+            titleJa: 'スマートグラスとスマホによるカンニング 日本の試験でも顕在化',
+            category: '教育・AI',
+            sourceName: 'ICT教育ニュース',
+            sourceUrl: 'https://ict-enews.net/2026/12/14sikaku-3/',
+            summaryJaHtml:
+              'サーティファイの<ruby>調査<rt>ちょうさ</rt></ruby>で、スマートグラスやスマホ、<ruby>生成<rt>せいせい</rt></ruby>AIを<ruby>使<rt>つか</rt></ruby>った<button type="button" data-jump-vocab="w_20261214_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5">カンニング</button>が<ruby>日本<rt>にほん</rt></ruby>の<ruby>試験<rt>しけん</rt></ruby>でも<button type="button" data-jump-vocab="w_20261214_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>顕在化<rt>けんざいか</rt></ruby></button>していることがわかりました。オンライン<ruby>試験<rt>しけん</rt></ruby><ruby>経験者<rt>けいけんしゃ</rt></ruby>の31.86％が<ruby>不正<rt>ふせい</rt></ruby>を<ruby>経験<rt>けいけん</rt></ruby>し、<ruby>生成<rt>せいせい</rt></ruby>AIの<ruby>利用<rt>りよう</rt></ruby>が18.14％で<ruby>最多<rt>さいた</rt></ruby>でした。',
+            summaryZh:
+              '日本 Certify 針對近一年參加實體與線上考試者的調查顯示，實體考場有 15.29% 曾作弊，線上測驗更有高達 31.86% 承認作弊；其中線上違規手法以「使用生成式 AI」（18.14%）居冠，智慧眼鏡與手機作弊也日益浮現，且逾 8 成違規者是在鏡頭開啟的監考環境下進行。'
+          },
+          {
+            titleZh: '高市早苗首相即將抵達美國邁阿密，尋求與川普總統展開對話',
+            titleJa: '高市総理 米・マイアミにまもなく到着 トランプ大統領との対話を模索',
+            category: '政治・外交',
+            sourceName: 'KAB 熊本朝日放送',
+            sourceUrl: 'https://www.kab.co.jp/news/article/17129387',
+            summaryJaHtml:
+              '<ruby>高市早苗総理<rt>たかいちさなえそうり</rt></ruby>は<ruby>米<rt>べい</rt></ruby>マイアミにまもなく<ruby>到着<rt>とうちゃく</rt></ruby>し、トランプ<ruby>大統領<rt>だいとうりょう</rt></ruby>との<ruby>対話<rt>たいわ</rt></ruby>を<button type="button" data-jump-vocab="w_20261214_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>模索<rt>もさく</rt></ruby></button>します。',
+            summaryZh:
+              '日本首相高市早苗於今日啟程並即將抵達美國邁阿密，此行備受關注的焦點在於尋求與美國總統川普進行直接對話，推動日美雙邊溝通。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261214_1',
+            kanji: '顕在化',
+            kana: 'けんざいか',
+            romaji: 'kenzaika',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['け', 'ん', 'ざ', 'い', 'か'],
+            pitchPattern: [0, 1, 1, 1, 1],
+            meaning: '顯現、浮上檯面、表面化',
+            pronunciationTip:
+              '指原本隱藏在水面下的問題或風險清楚顯露出來，反義詞是「潜在化（せんざいか，潛在化）」；常搭配「問題が顕在化する（問題浮上檯面）」、「リスクが顕在化する（風險顯現）」。',
+            exampleJa: 'スマートグラスとスマホによるカンニング、日本の試験でも顕在化。',
+            exampleJaHtml:
+              'スマートグラスとスマホによるカンニング、<ruby>日本<rt>にほん</rt></ruby>の<ruby>試験<rt>しけん</rt></ruby>でも<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>顕在化<rt>けんざいか</rt></ruby></span>。',
+            exampleZh: '利用智慧眼鏡與智慧型手機作弊的現象，在日本的考試中也浮上檯面。',
+            sourceName: 'ICT教育ニュース'
+          },
+          {
+            id: 'w_20261214_2',
+            kanji: 'カンニング',
+            kana: 'カンニング',
+            romaji: 'kanningu',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['カ', 'ン', 'ニ', 'ン', 'グ'],
+            pitchPattern: [0, 1, 1, 1, 1],
+            meaning: '考試作弊',
+            pronunciationTip:
+              '源自英文 cunning（狡猾）的和製英語，在日文裡專指「考試作弊」（英文作弊則是 cheating）；小抄稱為「カンニングペーパー（簡稱カンペ）」，電視台提示大字報也叫カンペ。',
+            exampleJa: 'オンライン試験経験者452名のうち、31.86％にあたる144名がカンニングをしたことがあると回答した。',
+            exampleJaHtml:
+              'オンライン<ruby>試験経験者<rt>しけんけいけんしゃ</rt></ruby>452<ruby>名<rt>めい</rt></ruby>のうち、31.86％にあたる144<ruby>名<rt>めい</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4">カンニング</span>をしたことがあると<ruby>回答<rt>かいとう</rt></ruby>した。',
+            exampleZh: '在 452 名有線上考試經驗者中，占 31.86% 的 144 人回答曾經作弊。',
+            sourceName: 'ICT教育ニュース'
+          },
+          {
+            id: 'w_20261214_3',
+            kanji: '模索する',
+            kana: 'もさくする',
+            romaji: 'mosaku suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['も', 'さ', 'く'],
+            pitchPattern: [0, 1, 1],
+            meaning: '摸索、探尋、尋找（出路、對策、對話管道等）',
+            pronunciationTip:
+              '「も」低、「さく」高且平穩；外交、商業與研究領域都極常見，如「解決策を模索する（摸索解決方案）」、「対話を模索する（尋求對話）」。',
+            exampleJa: '高市総理、米・マイアミにまもなく到着、トランプ大統領との対話を模索。',
+            exampleJaHtml:
+              '<ruby>高市総理<rt>たかいちそうり</rt></ruby>、<ruby>米<rt>べい</rt></ruby>・マイアミにまもなく<ruby>到着<rt>とうちゃく</rt></ruby>、トランプ<ruby>大統領<rt>だいとうりょう</rt></ruby>との<ruby>対話<rt>たいわ</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>模索<rt>もさく</rt></ruby></span>。',
+            exampleZh: '高市首相即將抵達美國邁阿密，尋求與川普總統展開對話。',
+            sourceName: 'KAB 熊本朝日放送'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261213',
+        vol: '08',
+        date: '2026-12-13',
+        dateDisplay: '2026年12月13日（日）',
+        title: '美副總統呼籲回饋 AI 利益・下週日銀政策會議與日圓焦點',
+        articles: [
+          {
+            titleZh: '美副總統范斯警告「反 AI 革命」風險，呼籲企業將 AI 紅利回饋勞工',
+            titleJa: 'バンス米副大統領、反AI「革命」を警告 企業経営者に利益還元促す',
+            category: 'AI・國際',
+            sourceName: 'The HEADLINE',
+            sourceUrl: 'https://www.theheadline.jp/paper/20261213?edition=morning',
+            summaryJaHtml:
+              'バンス<ruby>米副大統領<rt>べいふくだいとうりょう</rt></ruby>は<ruby>講演原稿<rt>こうえんげんこう</rt></ruby>のなかで、AIが<ruby>生<rt>う</rt></ruby>み<ruby>出<rt>だ</rt></ruby>す<ruby>利益<rt>りえき</rt></ruby>を<ruby>労働者<rt>ろうどうしゃ</rt></ruby>へ<button type="button" data-jump-vocab="w_20261213_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>還元<rt>かんげん</rt></ruby></button>するよう<ruby>企業経営陣<rt>きぎょうけいえいじん</rt></ruby>に<ruby>要請<rt>ようせい</rt></ruby>しました。AIで<ruby>生産性<rt>せいさんせい</rt></ruby>が<ruby>飛躍<rt>ひやく</rt></ruby>しても<ruby>賃金<rt>ちんぎん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えなければ「<ruby>革命<rt>かくめい</rt></ruby>」が<ruby>起<rt>お</rt></ruby>きかねないと<button type="button" data-jump-vocab="w_20261213_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>警鐘<rt>けいしょう</rt></ruby>を<ruby>鳴<rt>な</rt></ruby>らしています</button>。',
+            summaryZh:
+              '美國副總統范斯在邁阿密演說講稿中，向超過 250 名美國大企業執行長喊話，要求將 AI 創造的利潤回饋給勞工並反映在加薪上；他並敲響警鐘指出，若 AI 帶來生產力飛躍卻未伴隨薪資成長，恐引發社會反彈與「革命」。'
+          },
+          {
+            titleZh: '下週迎日銀金融政策會議與短觀公布，市場聚焦物價波及與日圓走勢',
+            titleJa: '来週は日銀短観・金融政策決定会合 米PPIの物価波及と円相場に注目',
+            category: '財經・匯率',
+            sourceName: '外為どっとコム',
+            sourceUrl: 'https://www.gaitame.com/media/entry/2026/12/13/070000',
+            summaryJaHtml:
+              '12月14日<ruby>週<rt>しゅう</rt></ruby>は<ruby>日銀短観<rt>にちぎんたんかん</rt></ruby>や<ruby>日銀金融政策決定会合<rt>にちぎんきんゆうせいさくけっていかいごう</rt></ruby>、<ruby>植田総裁<rt>うえだそうさい</rt></ruby>の<ruby>記者会見<rt>きしゃかいけん</rt></ruby>が<ruby>控<rt>ひか</rt></ruby>えています。<ruby>米<rt>べい</rt></ruby>PPIが<ruby>予想<rt>よそう</rt></ruby>を<ruby>上回<rt>うわまわ</rt></ruby>れば、<ruby>生産段階<rt>せいさんだんかい</rt></ruby>の<ruby>物価上昇<rt>ぶっかじょうしょう</rt></ruby>がCPIにも<button type="button" data-jump-vocab="w_20261213_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>波及<rt>はきゅう</rt></ruby></button>するとの<ruby>思惑<rt>おもわく</rt></ruby>からドル<ruby>高<rt>だか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>む<ruby>可能性<rt>かのうせい</rt></ruby>があります。',
+            summaryZh:
+              '下週（12/14 起）日本將陸續迎來日銀短觀、全國 CPI 及日本央行金融政策決定會議與植田總裁記者會。市場同時緊盯美國 11 月生產者物價指數（PPI），若數據強於預期恐引發通膨進一步波及消費端、推升美元；反之若股市續跌則可能帶動避險與日圓回升。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261213_1',
+            kanji: '還元する',
+            kana: 'かんげんする',
+            romaji: 'kangen suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['か', 'ん', 'げ', 'ん'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '回饋、返還（利潤、點數、成果等）',
+            pronunciationTip:
+              '兩個撥音「ん」都要佔滿一拍，整體為平板型低→高→高→高；日常生活中也常見於購物回饋「ポイント還元（點數回饋）」，以及新聞常見的「利益還元（利潤回饋）」。',
+            exampleJa: 'AIが生み出す利益を労働者へ還元するよう企業経営陣に要請した。',
+            exampleJaHtml:
+              'AIが<ruby>生<rt>う</rt></ruby>み<ruby>出<rt>だ</rt></ruby>す<ruby>利益<rt>りえき</rt></ruby>を<ruby>労働者<rt>ろうどうしゃ</rt></ruby>へ<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>還元<rt>かんげん</rt></ruby></span>するよう<ruby>企業経営陣<rt>きぎょうけいえいじん</rt></ruby>に<ruby>要請<rt>ようせい</rt></ruby>した。',
+            exampleZh: '要求企業經營層將 AI 所創造的利潤回饋給勞工。',
+            sourceName: 'The HEADLINE'
+          },
+          {
+            id: 'w_20261213_2',
+            kanji: '警鐘を鳴らす',
+            kana: 'けいしょうをならす',
+            romaji: 'keishō o narasu',
+            pos: '慣用句',
+            pitchType: '0型 平板型（警鐘）',
+            moras: ['け', 'い', 'しょ', 'う'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '敲響警鐘、提出嚴正警告',
+            pronunciationTip:
+              '「けい（kē）」與「しょう（shō）」皆為長音，直譯是「敲響警鐘」，在社論與時事新聞中極常出現，用來形容專家或領袖對潛在危機發出警告。',
+            exampleJa: 'AIで生産性が飛躍しても賃金が増えなければ「革命」が起きかねないと警鐘を鳴らしている。',
+            exampleJaHtml:
+              'AIで<ruby>生産性<rt>せいさんせい</rt></ruby>が<ruby>飛躍<rt>ひやく</rt></ruby>しても<ruby>賃金<rt>ちんぎん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えなければ「<ruby>革命<rt>かくめい</rt></ruby>」が<ruby>起<rt>お</rt></ruby>きかねないと<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>警鐘<rt>けいしょう</rt></ruby>を<ruby>鳴<rt>な</rt></ruby>らしている</span>。',
+            exampleZh: '敲響警鐘指出，即使 AI 讓生產力大幅飛躍，若薪資沒有增加，恐怕會引發「革命」。',
+            sourceName: 'The HEADLINE'
+          },
+          {
+            id: 'w_20261213_3',
+            kanji: '波及する',
+            kana: 'はきゅうする',
+            romaji: 'hakyū suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['は', 'きゅ', 'う'],
+            pitchPattern: [0, 1, 1],
+            meaning: '波及、蔓延、擴散影響',
+            pronunciationTip:
+              '「は」低、「きゅう（kyū）」為拗音加長音且音高平穩延伸；常搭配助詞「に」，如「物価上昇がCPIに波及する（物價上漲波及 CPI）」、「世界経済に波及する（波及全球經濟）」。',
+            exampleJa: '生産段階での物価上昇が今後CPIにも波及するとの思惑から、FRBの追加利上げ観測が強まり、ドル高が進む可能性があります。',
+            exampleJaHtml:
+              '<ruby>生産段階<rt>せいさんだんかい</rt></ruby>での<ruby>物価上昇<rt>ぶっかじょうしょう</rt></ruby>が<ruby>今後<rt>こんご</rt></ruby>CPIにも<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>波及<rt>はきゅう</rt></ruby>する</span>との<ruby>思惑<rt>おもわく</rt></ruby>から、FRBの<ruby>追加利上<rt>ついかりあ</rt></ruby>げ<ruby>観測<rt>かんそく</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>まり、ドル<ruby>高<rt>だか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>む<ruby>可能性<rt>かのうせい</rt></ruby>があります。',
+            exampleZh: '市場預期生產階段的物價上漲今後也可能波及消費者物價指數（CPI），使聯準會追加升息的預期升溫，進而推動美元走強。',
+            sourceName: '外為どっとコム'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261212',
+        vol: '07',
+        date: '2026-12-12',
+        dateDisplay: '2026年12月12日（土）',
+        title: 'OpenAI 發表 GPT-6.3 Astra・日本防衛費擬增至 GDP 3%',
+        articles: [
+          {
+            titleZh: 'OpenAI 發表新主力模型「GPT-6.3 Astra」，可直接理解語音與影片',
+            titleJa: 'オープンAI、主力モデル改良版「GPT-6.3 Astra」発表 音声・動画を直接理解',
+            category: 'AI・科技',
+            sourceName: '共同通信（OANDA）',
+            sourceUrl: 'https://www.oanda.jp/lab-education/market_news/kn_2026121201001140/',
+            summaryJaHtml:
+              '<ruby>米<rt>べい</rt></ruby>オープンAIは<ruby>主力<rt>しゅりょく</rt></ruby>モデルを<ruby>改良<rt>かいりょう</rt></ruby>した「GPT-6.3 Astra」を<ruby>発表<rt>はっぴょう</rt></ruby>しました。<ruby>音声<rt>おんせい</rt></ruby>と<ruby>動画<rt>どうが</rt></ruby>を<ruby>直接理解<rt>ちょくせつりかい</rt></ruby>できるなど<ruby>性能<rt>せいのう</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させ、<button type="button" data-jump-vocab="w_20261212_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>巻<rt>ま</rt></ruby>き<ruby>返<rt>かえ</rt></ruby>す</button><ruby>狙<rt>ねら</rt></ruby>いです。APIの<ruby>入出力料金<rt>にゅうしゅつりょくりょうきん</rt></ruby>は<ruby>従来<rt>じゅうらい</rt></ruby>のまま<button type="button" data-jump-vocab="w_20261212_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>据<rt>す</rt></ruby>え<ruby>置<rt>お</rt></ruby>きました</button>。',
+            summaryZh:
+              '美國 OpenAI 發表改良後的主力模型「GPT-6.3 Astra」，首度搭載直接理解影像動態與語音語氣的功能，並強化程式撰寫、設計與影片剪輯表現，藉此扳回先前模型評價不佳的劣勢。付費方案額度擴大至前代 3 倍，API 費率則維持不變。'
+          },
+          {
+            titleZh: '高市首相表明方針：2031 年度日本防衛費擬增至約 20 兆日圓（GDP 3%）',
+            titleJa: '日本の防衛費、2031年度にGDP比3％・20兆円へ増額方針 高市首相表明',
+            category: '政治・安全',
+            sourceName: 'The HEADLINE',
+            sourceUrl: 'https://www.theheadline.jp/paper/20261212?edition=morning',
+            summaryJaHtml:
+              '<ruby>高市早苗首相<rt>たかいちさなえしゅしょう</rt></ruby>は、<ruby>防衛費<rt>ぼうえいひ</rt></ruby>と<ruby>関連経費<rt>かんれんけいひ</rt></ruby>を2031<ruby>年度<rt>ねんど</rt></ruby>に<ruby>約<rt>やく</rt></ruby>20<ruby>兆円<rt>ちょうえん</rt></ruby>、GDP<ruby>比約<rt>ひやく</rt></ruby>3％へ<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げる<ruby>計画<rt>けいかく</rt></ruby>を<ruby>示<rt>しめ</rt></ruby>しました。<ruby>中国<rt>ちゅうごく</rt></ruby>、ロシア、<ruby>北朝鮮<rt>きたちょうせん</rt></ruby>への<button type="button" data-jump-vocab="w_20261212_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>抑止力<rt>よくしりょく</rt></ruby></button><ruby>強化<rt>きょうか</rt></ruby>が<ruby>目的<rt>もくてき</rt></ruby>です。',
+            summaryZh:
+              '日本首相高市早苗表態計畫在 2031 年度將防衛費及相關經費由現行 GDP 2% 目標調升至約 3%（約 20 兆日圓），旨在強化對中、俄、北韓的嚇阻力，同時回應美國川普政府要求盟國增加防衛支出的動向。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261212_1',
+            kanji: '巻き返す',
+            kana: 'まきかえす',
+            romaji: 'makikaesu',
+            pos: '動詞（五段）',
+            pitchType: '3型 中高型',
+            moras: ['ま', 'き', 'か', 'え', 'す'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '扳回劣勢、反敗為勝、東山再起',
+            pronunciationTip:
+              '由「巻く（捲）」與「返す（反轉）」組成的複合動詞，第 2、3 拍「き・か」最高；運動賽事、商戰與選戰新聞都極常用，名詞形為「巻き返し（反攻、逆轉）」。',
+            exampleJa: '今回は音声と動画を直接理解できるなど性能を向上させて、巻き返す狙い。',
+            exampleJaHtml:
+              '<ruby>今回<rt>こんかい</rt></ruby>は<ruby>音声<rt>おんせい</rt></ruby>と<ruby>動画<rt>どうが</rt></ruby>を<ruby>直接理解<rt>ちょくせつりかい</rt></ruby>できるなど<ruby>性能<rt>せいのう</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させて、<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>巻<rt>ま</rt></ruby>き<ruby>返<rt>かえ</rt></ruby>す</span><ruby>狙<rt>ねら</rt></ruby>い。',
+            exampleZh: '這次透過可直接理解語音與影片等功能提升效能，意在扳回劣勢。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261212_2',
+            kanji: '据え置く',
+            kana: 'すえおく',
+            romaji: 'sueoku',
+            pos: '動詞（五段）',
+            pitchType: '0型 平板型',
+            moras: ['す', 'え', 'お', 'く'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '維持不變、凍結（價格、利率、收費等）',
+            pronunciationTip:
+              '「据える（放置、固定）」＋「置く（放著）」的複合動詞，財經與消費新聞高頻詞，例如「金利を据え置く（維持利率不變）」、「価格を据え置く（維持原價不調漲）」。',
+            exampleJa: '有料プランのPlus、Pro、Businessでは利用枠を前世代の3倍に拡大する一方、APIの入出力料金は従来のまま据え置いた。',
+            exampleJaHtml:
+              '<ruby>有料<rt>ゆうりょう</rt></ruby>プランのPlus、Pro、Businessでは<ruby>利用枠<rt>りようわく</rt></ruby>を<ruby>前世代<rt>ぜんせだい</rt></ruby>の3<ruby>倍<rt>ばい</rt></ruby>に<ruby>拡大<rt>かくだい</rt></ruby>する<ruby>一方<rt>いっぽう</rt></ruby>、APIの<ruby>入出力料金<rt>にゅうしゅつりょくりょうきん</rt></ruby>は<ruby>従来<rt>じゅうらい</rt></ruby>のまま<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>据<rt>す</rt></ruby>え<ruby>置<rt>お</rt></ruby>いた</span>。',
+            exampleZh: '在將付費方案使用額度擴大至前代 3 倍的同時，API 的輸入輸出費率則維持與以往相同。',
+            sourceName: 'The HEADLINE'
+          },
+          {
+            id: 'w_20261212_3',
+            kanji: '抑止力',
+            kana: 'よくしりょく',
+            romaji: 'yokushiryoku',
+            pos: '名詞',
+            pitchType: '3型 中高型',
+            moras: ['よ', 'く', 'し', 'りょ', 'く'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '嚇阻力、威懾力、遏制力',
+            pronunciationTip:
+              '「よく（低→高）し（高）」之後「りょく（低）」下降；除了國際安全新聞外，也常用於法律與防範犯罪語境，如「犯罪の抑止力（遏止犯罪的嚇阻力）」。',
+            exampleJa: '中国、ロシア、北朝鮮への抑止力強化が目的である。',
+            exampleJaHtml:
+              '<ruby>中国<rt>ちゅうごく</rt></ruby>、ロシア、<ruby>北朝鮮<rt>きたちょうせん</rt></ruby>への<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>抑止力<rt>よくしりょく</rt></ruby></span><ruby>強化<rt>きょうか</rt></ruby>が<ruby>目的<rt>もくてき</rt></ruby>である。',
+            exampleZh: '其目的是強化對中國、俄羅斯與北韓的嚇阻力。',
+            sourceName: 'The HEADLINE'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261211',
+        vol: '06',
+        date: '2026-12-11',
+        dateDisplay: '2026年12月11日（金）',
+        title: '日經股價重挫逾 1,800 點・NHK 台北小巨蛋音樂祭今晚播出',
+        articles: [
+          {
+            titleZh: '受 AI 投資疑慮與美股重挫影響，日經指數早盤大跌逾 1,800 點',
+            titleJa: '東証1864円安、米株急落とAI投資懸念でリスク回避姿勢強まる',
+            category: '財經・AI',
+            sourceName: '株探',
+            sourceUrl: 'https://kabutan.jp/news/marketnews/?b=n202612110178',
+            summaryJaHtml:
+              '11<ruby>日<rt>にち</rt></ruby>の<ruby>東京株式市場<rt>とうきょうかぶしきしじょう</rt></ruby>は<ruby>大幅反落<rt>おおはばはんらく</rt></ruby>し、<ruby>日経平均株価<rt>にっけいへいきんかぶか</rt></ruby>は<ruby>午前<rt>ごぜん</rt></ruby>9<ruby>時<rt>じ</rt></ruby>15<ruby>分現在<rt>ふんげんざい</rt></ruby>で<ruby>前日比<rt>ぜんじつひ</rt></ruby>1,864<ruby>円安<rt>えんやす</rt></ruby>となりました。<ruby>資金確保<rt>しきんかくほ</rt></ruby>の<ruby>困難<rt>こんなん</rt></ruby>さが<button type="button" data-jump-vocab="w_20261211_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>浮<rt>う</rt></ruby>き<ruby>彫<rt>ぼ</rt></ruby>り</button>となり、AI<ruby>投資懸念<rt>とうしけねん</rt></ruby>と<ruby>金融引<rt>きんゆうひ</rt></ruby>き<ruby>締<rt>し</rt></ruby>め<ruby>警戒<rt>けいかい</rt></ruby>からリスク<button type="button" data-jump-vocab="w_20261211_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>回避<rt>かいひ</rt></ruby></button><ruby>姿勢<rt>しせい</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>まっています。',
+            summaryZh:
+              '受英國雲端業者暫停美國資料中心建設計畫引發 AI 投資疑慮，加上美國通膨數據維持高檔使聯準會明年連續升息的警戒升溫，美股大幅收黑；東京股市今日開盤賣壓湧現，日經平均指數早盤大跌 1,864 點至 57,949 點，市場避險情緒濃厚。'
+          },
+          {
+            titleZh: 'NHK × 台灣 TVBS 共同製作《MUSIC EXPO 2026 in TAIPEI ARENA》今晚播出',
+            titleJa: 'NHK総合「MUSIC EXPO 2026 in TAIPEI ARENA」12月11日夜に放送',
+            category: '台日・娛樂',
+            sourceName: 'NHK 公式 YouTube',
+            sourceUrl: 'https://www.youtube.com/watch?v=frWGkyqZ3S4',
+            summaryJaHtml:
+              'NHK<ruby>総合<rt>そうごう</rt></ruby>は12月11日<ruby>夜<rt>よる</rt></ruby>10<ruby>時<rt>じ</rt></ruby>30<ruby>分<rt>ふん</rt></ruby>から、<ruby>台北<rt>たいぺい</rt></ruby>アリーナで<ruby>開催<rt>かいさい</rt></ruby>された<ruby>大型音楽<rt>おおがたおんがく</rt></ruby>フェス『MUSIC EXPO LIVE 2026 in TAIPEI』の<ruby>模様<rt>もよう</rt></ruby>を1<ruby>時間<rt>じかん</rt></ruby>に<button type="button" data-jump-vocab="w_20261211_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>凝縮<rt>ぎょうしゅく</rt></ruby></button>して<ruby>放送<rt>ほうそう</rt></ruby>します。MCの<ruby>櫻井翔<rt>さくらいしょう</rt></ruby>さんと<ruby>特別<rt>とくべつ</rt></ruby>ゲストのリン・チーリンさんが<ruby>共演<rt>きょうえん</rt></ruby>します。',
+            summaryZh:
+              'NHK 綜合台於今晚 10 點 30 分（日本時間）播出與台灣 TVBS 共同製作的《MUSIC EXPO 2026 in TAIPEI ARENA》，將今年 10 月在台北小巨蛋吸引約 1 萬名觀眾的豪華演出濃縮為 1 小時精華，節目並收錄主持人櫻井翔、特別來賓林志玲與 &TEAM 的跨界合作舞台。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261211_1',
+            kanji: '浮き彫り',
+            kana: 'うきぼり',
+            romaji: 'ukibori',
+            pos: '名詞',
+            pitchType: '0型 平板型',
+            moras: ['う', 'き', 'ぼ', 'り'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '凸顯、清楚顯現（原意為浮雕）',
+            pronunciationTip:
+              '新聞中最常搭配「〜が浮き彫りになる（……變得一目了然／凸顯出來）」或「〜を浮き彫りにする（凸顯……）」，平板型低→高→高→高。',
+            exampleJa: '資金の確保が困難な状況が浮き彫りとなり、AI関連投資を巡る懸念が改めて強まっている。',
+            exampleJaHtml:
+              '<ruby>資金<rt>しきん</rt></ruby>の<ruby>確保<rt>かくほ</rt></ruby>が<ruby>困難<rt>こんなん</rt></ruby>な<ruby>状況<rt>じょうきょう</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>浮<rt>う</rt></ruby>き<ruby>彫<rt>ぼ</rt></ruby>り</span>となり、AI<ruby>関連投資<rt>かんれんとうし</rt></ruby>を<ruby>巡<rt>めぐ</rt></ruby>る<ruby>懸念<rt>けねん</rt></ruby>が<ruby>改<rt>あらた</rt></ruby>めて<ruby>強<rt>つよ</rt></ruby>まっている。',
+            exampleZh: '資金籌措困難的現況浮上檯面，市場對 AI 相關投資的疑慮再度升溫。',
+            sourceName: '株探'
+          },
+          {
+            id: 'w_20261211_2',
+            kanji: '回避',
+            kana: 'かいひ',
+            romaji: 'kaihi',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '1型 頭高型',
+            moras: ['か', 'い', 'ひ'],
+            pitchPattern: [1, 0, 0],
+            meaning: '規避、迴避、避免（風險、衝突、危機等）',
+            pronunciationTip:
+              '第一拍「か」最高，後面「い・ひ」下降；財經與社會新聞高頻詞，如「リスク回避（風險規避）」、「衝突を回避する（避免衝突）」。',
+            exampleJa: '米株急落でリスク回避姿勢強まる。',
+            exampleJaHtml:
+              '<ruby>米株急落<rt>べいかぶきゅうらく</rt></ruby>でリスク<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>回避<rt>かいひ</rt></ruby></span><ruby>姿勢<rt>しせい</rt></ruby><ruby>強<rt>つよ</rt></ruby>まる。',
+            exampleZh: '受美股急跌影響，市場規避風險的態度轉強。',
+            sourceName: '株探'
+          },
+          {
+            id: 'w_20261211_3',
+            kanji: '凝縮する',
+            kana: 'ぎょうしゅくする',
+            romaji: 'gyōshuku suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['ぎょ', 'う', 'しゅ', 'く'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '濃縮、凝結（時間、精華、內容等）',
+            pronunciationTip:
+              '「ぎょう（gyō）」為濁音拗音加長音，「しゅ（shu）」為拗音，整體平板型低→高→高→高；常用於形容把精華壓縮呈現，例如「魅力を凝縮する（濃縮魅力）」。',
+            exampleJa: 'この日限りのプレミアライブをギュギュっと1時間に凝縮してNHK総合で放送決定！',
+            exampleJaHtml:
+              'この<ruby>日限<rt>ひかぎ</rt></ruby>りのプレミアライブをギュギュっと1<ruby>時間<rt>じかん</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>凝縮<rt>ぎょうしゅく</rt></ruby></span>してNHK<ruby>総合<rt>そうごう</rt></ruby>で<ruby>放送決定<rt>ほうそうけってい</rt></ruby>！',
+            exampleZh: '確定將這場一日限定的頂級演唱會緊密濃縮為 1 小時，在 NHK 綜合台播出！',
+            sourceName: 'NHK 公式 YouTube'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261210',
+        vol: '05',
+        date: '2026-12-10',
+        dateDisplay: '2026年12月10日（木）',
+        title: 'ChatGPT 導入防暴力早期介入功能・NHK《1 分小說》今晚播出',
+        articles: [
+          {
+            titleZh: 'OpenAI 宣布 ChatGPT 導入防止暴力被害的「早期介入」新功能',
+            titleJa: 'オープンAI、チャットGPTに暴力被害を防ぐ新たな早期介入機能を導入',
+            category: 'AI・安全',
+            sourceName: '共同通信（OANDA）',
+            sourceUrl: 'https://www.oanda.jp/lab-education/market_news/kn_2026121001001152/',
+            summaryJaHtml:
+              '<ruby>米<rt>べい</rt></ruby>オープンAIは、チャットGPTで<ruby>暴力<rt>ぼうりょく</rt></ruby>に<ruby>関連<rt>かんれん</rt></ruby>する<ruby>被害<rt>ひがい</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐ<ruby>新<rt>あら</rt></ruby>たな<ruby>早期介入機能<rt>そうきかいにゅうきのう</rt></ruby>を<ruby>順次導入<rt>じゅんじどうにゅう</rt></ruby>すると<ruby>発表<rt>はっぴょう</rt></ruby>しました。<ruby>潜在的<rt>せんざいてき</rt></ruby>に<ruby>有害<rt>ゆうがい</rt></ruby>なやりとりを<ruby>早<rt>はや</rt></ruby>い<ruby>段階<rt>だんかい</rt></ruby>で<button type="button" data-jump-vocab="w_20261210_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>遮断<rt>しゃだん</rt></ruby></button>し、<ruby>利用者<rt>りようしゃ</rt></ruby>に<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>行動<rt>こうどう</rt></ruby>を<button type="button" data-jump-vocab="w_20261210_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>促<rt>うなが</rt></ruby>します</button>。',
+            summaryZh:
+              '美國 OpenAI 宣布將在 ChatGPT 陸續導入與網路安全公司 Moonshot 共同開發的「早期介入」防暴力新功能。若偵測到潛在有害或執著於暴力的互動，系統將在早期階段切斷對話、顯示自動警告並引導使用者聯繫專業諮詢窗口，若多次違規也可能暫停帳號 24 小時。'
+          },
+          {
+            titleZh: 'NHK 文藝節目《1 分小說》今晚播出，神谷浩史、上田麗奈獻聲朗讀',
+            titleJa: 'NHKの文芸エンタメショー「1分小説」12月10日放送、神谷浩史と上田麗奈が朗読',
+            category: '文化・電視',
+            sourceName: 'アニメハック',
+            sourceUrl: 'https://anime.eiga.com/news/128051/',
+            summaryJaHtml:
+              'NHKで12月10日<ruby>午後<rt>ごご</rt></ruby>8<ruby>時<rt>じ</rt></ruby>15<ruby>分<rt>ふん</rt></ruby>から<ruby>放送<rt>ほうそう</rt></ruby>される<ruby>文芸<rt>ぶんげい</rt></ruby>エンタメショー『1<ruby>分小説<rt>ぷんしょうせつ</rt></ruby>』で、<ruby>人気声優<rt>にんきせいゆう</rt></ruby>の<ruby>神谷浩史<rt>かみやひろし</rt></ruby>さんと<ruby>上田麗奈<rt>うえだれいな</rt></ruby>さんが<ruby>朗読<rt>ろうどく</rt></ruby>を<ruby>担当<rt>たんとう</rt></ruby>します。プロジェクターを<button type="button" data-jump-vocab="w_20261210_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>駆使<rt>くし</rt></ruby></button>したステージの<ruby>文字演出<rt>もじえんしゅつ</rt></ruby>と<ruby>朗読<rt>ろうどく</rt></ruby>が、<ruby>作品<rt>さくひん</rt></ruby>への<ruby>没入感<rt>ぼつにゅうかん</rt></ruby>を<ruby>高<rt>たか</rt></ruby>めます。',
+            summaryZh:
+              'NHK 今晚 8 點 15 分播出由川島明主持的文藝節目《1 分小說》，邀請藝人挑戰撰寫 600 字以內的極短篇小說，並由人氣聲優神谷浩史與上田麗奈負責朗讀，搭配充分運用投影機的舞台文字演出來提升作品的沉浸感。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261210_1',
+            kanji: '遮断する',
+            kana: 'しゃだんする',
+            romaji: 'shadan suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['しゃ', 'だ', 'ん'],
+            pitchPattern: [0, 1, 1],
+            meaning: '切斷、阻斷、隔絕（通訊、視線、電力等）',
+            pronunciationTip:
+              '「しゃ」是拗音（sha）且音高最低，接著濁音「だ」與撥音「ん」升至高音平穩延伸；常見搭配如「通信を遮断する（切斷通訊）」、「光を遮断する（隔絕光線）」。',
+            exampleJa: '潜在的に有害なやりとりを早い段階で遮断し、利用者に安全な行動を促す。',
+            exampleJaHtml:
+              '<ruby>潜在的<rt>せんざいてき</rt></ruby>に<ruby>有害<rt>ゆうがい</rt></ruby>なやりとりを<ruby>早<rt>はや</rt></ruby>い<ruby>段階<rt>だんかい</rt></ruby>で<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>遮断<rt>しゃだん</rt></ruby></span>し、<ruby>利用者<rt>りようしゃ</rt></ruby>に<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>行動<rt>こうどう</rt></ruby>を<ruby>促<rt>うなが</rt></ruby>す。',
+            exampleZh: '在早期階段阻斷潛在有害的互動，並引導使用者採取安全的行動。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261210_2',
+            kanji: '促す',
+            kana: 'うながす',
+            romaji: 'unagasu',
+            pos: '動詞（五段）',
+            pitchType: '3型 中高型',
+            moras: ['う', 'な', 'が', 'す'],
+            pitchPattern: [0, 1, 1, 0],
+            meaning: '敦促、促使、引導',
+            pronunciationTip:
+              '「う」低、「な・が」高、尾音「す」下降；新聞中極常以「〜を促す」形式出現，例如「注意を促す（提醒注意）」、「改善を促す（敦促改善）」。',
+            exampleJa: '他者の安全に懸念が生じた際は会話を終了し、相談窓口や専門家らへの連絡を促す。',
+            exampleJaHtml:
+              '<ruby>他者<rt>たしゃ</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>に<ruby>懸念<rt>けねん</rt></ruby>が<ruby>生<rt>しょう</rt></ruby>じた<ruby>際<rt>さい</rt></ruby>は<ruby>会話<rt>かいわ</rt></ruby>を<ruby>終了<rt>しゅうりょう</rt></ruby>し、<ruby>相談窓口<rt>そうだんまどぐち</rt></ruby>や<ruby>専門家<rt>せんもんか</rt></ruby>らへの<ruby>連絡<rt>れんらく</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>促<rt>うなが</rt></ruby>す</span>。',
+            exampleZh: '當出現危及他人安全的疑慮時，系統將結束對話並引導聯繫諮詢窗口或專家。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261210_3',
+            kanji: '駆使する',
+            kana: 'くしする',
+            romaji: 'kushi suru',
+            pos: '動詞（サ變）',
+            pitchType: '1型 頭高型',
+            moras: ['く', 'し'],
+            pitchPattern: [1, 0],
+            meaning: '靈活運用、充分發揮（技術、工具、知識等）',
+            pronunciationTip:
+              '「く」音高最高，接著「し」往下降；固定搭配助詞「を」，例如「AIを駆使する（靈活運用 AI）」、「最新技術を駆使する（充分運用最新技術）」。',
+            exampleJa: '作品への没入感を高めるのが、プロジェクタ―を駆使したステージの文字演出と人気声優による小説の朗読。',
+            exampleJaHtml:
+              '<ruby>作品<rt>さくひん</rt></ruby>への<ruby>没入感<rt>ぼつにゅうかん</rt></ruby>を<ruby>高<rt>たか</rt></ruby>めるのが、プロジェクタ―を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>駆使<rt>くし</rt></ruby></span>したステージの<ruby>文字演出<rt>もじえんしゅつ</rt></ruby>と<ruby>人気声優<rt>にんきせいゆう</rt></ruby>による<ruby>小説<rt>しょうせつ</rt></ruby>の<ruby>朗読<rt>ろうどく</rt></ruby>。',
+            exampleZh: '提升作品沉浸感的，正是充分運用投影機的舞台文字演出，以及人氣聲優的小說朗讀。',
+            sourceName: 'アニメハック'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261209',
+        vol: '04',
+        date: '2026-12-09',
+        dateDisplay: '2026年12月9日（水）',
+        title: 'ADB 維持亞洲成長率 5%・JNTO 首度用生成式 AI 製作宣傳片',
+        articles: [
+          {
+            titleZh: '亞洲開發銀行維持 2026 年亞太成長率預測 5.0%，AI 需求抵銷能源漲價衝擊',
+            titleJa: 'ADB、2026年のアジア成長率5.0％維持 AI需要がエネルギー高騰を相殺',
+            category: '國際・財經',
+            sourceName: '共同通信（OANDA）',
+            sourceUrl: 'https://www.oanda.jp/lab-education/market_news/kn_2026120901000211/',
+            summaryJaHtml:
+              'アジア<ruby>開発銀行<rt>かいはつぎんこう</rt></ruby>（ADB）は9<ruby>日<rt>にち</rt></ruby>、2026<ruby>年<rt>ねん</rt></ruby>のアジア<ruby>太平洋地域<rt>たいへいようちいき</rt></ruby>の<ruby>経済成長率<rt>けいざいせいちょうりつ</rt></ruby>を5.0％とする<ruby>見通<rt>みとお</rt></ruby>しを<ruby>維持<rt>いじ</rt></ruby>しました。AI<ruby>関連製品<rt>かんれんせいひん</rt></ruby>への<ruby>需要<rt>じゅよう</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さが、エネルギー<ruby>高騰<rt>こうとう</rt></ruby>の<ruby>悪影響<rt>あくえいきょう</rt></ruby>を<button type="button" data-jump-vocab="w_20261209_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>相殺<rt>そうさい</rt></ruby></button>していると<ruby>分析<rt>ぶんせき</rt></ruby>する<ruby>一方<rt>いっぽう</rt></ruby>、2027<ruby>年<rt>ねん</rt></ruby>の<ruby>予測<rt>よそく</rt></ruby>は5.0％へ0.1ポイント<button type="button" data-jump-vocab="w_20261209_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>下方修正<rt>かほうしゅうせい</rt></ruby></button>しました。',
+            summaryZh:
+              '亞洲開發銀行（ADB）今日宣布，維持 2026 年亞太地區（不含日本等部分先進國家）經濟成長率 5.0% 的預測，並分析指出 AI 相關產品的強勁需求正抵銷能源價格高漲的負面衝擊；不過 2027 年預測值較前次下修 0.1 個百分點至 5.0%，並點出能源市場不確定性仍是下行風險。'
+          },
+          {
+            titleZh: '日本政府觀光局首度運用生成式 AI 製作 2027 橫濱園藝博覽會宣傳片',
+            titleJa: 'JNTO、国際園芸博覧会に向け初の生成AI活用PR動画を公開',
+            category: '觀光・AI',
+            sourceName: 'トラベルボイス',
+            sourceUrl: 'https://www.travelvoice.jp/20261209-160974',
+            summaryJaHtml:
+              '<ruby>日本政府観光局<rt>にほんせいふかんこうきょく</rt></ruby>（JNTO）は、2027<ruby>年<rt>ねん</rt></ruby>に<ruby>横浜<rt>よこはま</rt></ruby>で<ruby>開催<rt>かいさい</rt></ruby>される「2027<ruby>年国際園芸博覧会<rt>ねんこくさいえんげいはくらんかい</rt></ruby>」の<ruby>開幕<rt>かいまく</rt></ruby>100<ruby>日前<rt>にちまえ</rt></ruby>に<ruby>向<rt>む</rt></ruby>け、JNTOとして<ruby>初<rt>はじ</rt></ruby>めて<ruby>生成<rt>せいせい</rt></ruby>AI<ruby>技術<rt>ぎじゅつ</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>したPR<ruby>動画<rt>どうが</rt></ruby>を<ruby>公開<rt>こうかい</rt></ruby>しました。SNS<ruby>等<rt>など</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>魅力<rt>みりょく</rt></ruby>を<ruby>発信<rt>はっしん</rt></ruby>し、<ruby>訪日誘客<rt>ほうにちゆうきゃく</rt></ruby>を<button type="button" data-jump-vocab="w_20261209_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>促進<rt>そくしん</rt></ruby></button>します。',
+            summaryZh:
+              '迎接 2027 年橫濱國際園藝博覽會（GREEN×EXPO 2027）開幕倒數 100 天，日本政府觀光局（JNTO）今日在特設網站公開 60 秒宣傳影片。這是 JNTO 首次運用生成式 AI 結合各地現有觀光素材製作影片，將透過數位廣告與社群媒體推廣以促進海外旅客訪日。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261209_1',
+            kanji: '相殺する',
+            kana: 'そうさいする',
+            romaji: 'sōsai suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['そ', 'う', 'さ', 'い'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '抵銷、相互抵消',
+            pronunciationTip:
+              '注意漢字「殺」在這裡念「さい」而不是「さつ」！（慣用讀法「そうさつ」也存在，但新聞與財經最常念「そうさい」）。「そう」為長音 sō，平板型低→高→高→高。',
+            exampleJa: '人工知能（AI）関連製品への需要の高さが、エネルギー高騰の悪影響を相殺していると分析した。',
+            exampleJaHtml:
+              '<ruby>人工知能<rt>じんこうちのう</rt></ruby>（AI）<ruby>関連製品<rt>かんれんせいひん</rt></ruby>への<ruby>需要<rt>じゅよう</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さが、エネルギー<ruby>高騰<rt>こうとう</rt></ruby>の<ruby>悪影響<rt>あくえいきょう</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>相殺<rt>そうさい</rt></ruby></span>していると<ruby>分析<rt>ぶんせき</rt></ruby>した。',
+            exampleZh: '分析指出，對人工智慧（AI）相關產品的高度需求，抵銷了能源價格高漲的負面影響。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261209_2',
+            kanji: '下方修正',
+            kana: 'かほうしゅうせい',
+            romaji: 'kahō shūsei',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '5型 中高型',
+            moras: ['か', 'ほ', 'う', 'しゅ', 'う', 'せ', 'い'],
+            pitchPattern: [0, 1, 1, 1, 1, 0, 0],
+            meaning: '下修、向下修正（經濟預測、業績目標等）',
+            pronunciationTip:
+              '「ほう（hō）」「しゅう（shū）」「せい（sē）」包含三個長音，念時保持節奏穩定；在「しゅう」之後音高自然下降。反義詞為「上方修正（じょうほうしゅうせい，上修）」。',
+            exampleJa: '27年は5.0％と、前回予測から0.1ポイント下方修正した。',
+            exampleJaHtml:
+              '27<ruby>年<rt>ねん</rt></ruby>は5.0％と、<ruby>前回予測<rt>ぜんかいよそく</rt></ruby>から0.1ポイント<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>下方修正<rt>かほうしゅうせい</rt></ruby></span>した。',
+            exampleZh: '2027 年預測為 5.0%，較前次預測下修了 0.1 個百分點。',
+            sourceName: '共同通信（OANDA）'
+          },
+          {
+            id: 'w_20261209_3',
+            kanji: '促進する',
+            kana: 'そくしんする',
+            romaji: 'sokushin suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['そ', 'く', 'し', 'ん'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '促進、推動、加速',
+            pronunciationTip:
+              '「く」在清音「し」之前常會出現母音無聲化（聽起來輕促），整體為平板型低→高→高→高；新聞常搭配「誘客を促進する」、「導入を促進する」。',
+            exampleJa: 'SNS等を通じて国内外へ博覧会の魅力を発信することで訪日誘客を促進する。',
+            exampleJaHtml:
+              'SNS<ruby>等<rt>など</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>国内外<rt>こくないがい</rt></ruby>へ<ruby>博覧会<rt>はくらんかい</rt></ruby>の<ruby>魅力<rt>みりょく</rt></ruby>を<ruby>発信<rt>はっしん</rt></ruby>することで<ruby>訪日誘客<rt>ほうにちゆうきゃく</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>促進<rt>そくしん</rt></ruby>する</span>。',
+            exampleZh: '透過社群媒體等管道向國內外傳達博覽會魅力，以促進吸引海外旅客訪日。',
+            sourceName: 'トラベルボイス'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261208',
+        vol: '03',
+        date: '2026-12-08',
+        dateDisplay: '2026年12月8日（火）',
+        title: '高市內閣支持率急跌・ALS 核酸新藥制定實用化方針',
+        articles: [
+          {
+            titleZh: '最新民調顯示高市內閣支持率急跌至 55.5%，創上任後新低',
+            titleJa: 'JNN世論調査 高市内閣の支持率が55.5％に急落、過去最低',
+            category: '政治・社會',
+            sourceName: 'しんぶん赤旗（JNN 民調）',
+            sourceUrl: 'https://www.jcp.or.jp/akahata/aik26/2026-12-08/2026120801_02_0.php',
+            summaryJaHtml:
+              'TBS<ruby>系<rt>けい</rt></ruby>のJNNが<ruby>行<rt>おこな</rt></ruby>った<ruby>最新<rt>さいしん</rt></ruby><ruby>世論調査<rt>よろんちょうさ</rt></ruby>によると、<ruby>高市内閣<rt>たかいちないかく</rt></ruby>の<ruby>支持率<rt>しじりつ</rt></ruby>は55.5％と<ruby>前回<rt>ぜんかい</rt></ruby>11<ruby>月<rt>がつ</rt></ruby>から9.4ポイント<button type="button" data-jump-vocab="w_20261208_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>急落<rt>きゅうらく</rt></ruby></button>し、<ruby>内閣発足後<rt>ないかくほっそくご</rt></ruby><ruby>過去最低<rt>かこさいてい</rt></ruby>となりました。<ruby>衆院比例定数削減法案<rt>しゅういんひれいていすうさくげんほうあん</rt></ruby>について「<ruby>成立<rt>せいりつ</rt></ruby>を<ruby>急<rt>いそ</rt></ruby>ぐ<ruby>必要<rt>ひつよう</rt></ruby>はない」との<ruby>回答<rt>かいとう</rt></ruby>は49％で、「<ruby>今<rt>いま</rt></ruby>の<ruby>国会<rt>こっかい</rt></ruby>で<ruby>成立<rt>せいりつ</rt></ruby>させるべき」（42％）を<button type="button" data-jump-vocab="w_20261208_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>上回<rt>うわまわ</rt></ruby>りました</button>。',
+            summaryZh:
+              '根據 TBS 電視台體系 JNN 公布的 12 月最新民調，高市內閣支持率跌至 55.5%，較 11 月大幅下滑 9.4 個百分點，創上任以來新低；不支持率則升至 40.8%。針對眾議院比例代表席次削減法案，認為「無須急著通過」者占 49%，高於「應於本屆國會通過」的 42%。'
+          },
+          {
+            titleZh: '日本生技企業制定 ALS 治療用核酸新藥實用化方針',
+            titleJa: 'ウェリタス、ALS治療向け核酸医薬品の実用化方針を策定',
+            category: '醫療・財經',
+            sourceName: '株探',
+            sourceUrl: 'https://kabutan.jp/news/marketnews/?b=n202612080116',
+            summaryJaHtml:
+              'Veritas In Silicoは、<ruby>東京慈恵会医科大学<rt>とうきょうじけいかいいかだいがく</rt></ruby>との<ruby>共同研究<rt>きょうどうけんきゅう</rt></ruby>で<ruby>特許<rt>とっきょ</rt></ruby>を<ruby>取得<rt>しゅとく</rt></ruby>した、<ruby>筋萎縮性側索硬化症<rt>きんいしゅくせいそくさくこうかしょう</rt></ruby>（ALS）<ruby>治療向<rt>ちりょうむ</rt></ruby>けの<ruby>新<rt>あら</rt></ruby>たな<ruby>核酸医薬品<rt>かくさんいやくひん</rt></ruby>について、<ruby>実用化<rt>じつようか</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>事業化方針<rt>じぎょうかほうしん</rt></ruby>を<button type="button" data-jump-vocab="w_20261208_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>策定<rt>さくてい</rt></ruby></button>しました。',
+            summaryZh:
+              '日本生技企業 Veritas In Silico 宣布，針對與東京慈惠會醫科大學共同研究並取得專利的漸凍人症（ALS）治療用新型核酸藥物，已正式制定邁向實用化的商業開發方針，成為今日東京股市備受矚目的焦點之一。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261208_1',
+            kanji: '急落',
+            kana: 'きゅうらく',
+            romaji: 'kyūraku',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['きゅ', 'う', 'ら', 'く'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '急跌、暴跌（支持率、股價、物價等）',
+            pronunciationTip:
+              '「きゅう」是拗音加長音（kyū），與 Vol. 01 學過的「急増（きゅうぞう）」開頭相同，可成對記憶；「ら」舌尖輕彈上齒齦，尾音「く」輕短收尾。',
+            exampleJa: '高市内閣の支持率は55.5％と、前回11月の調査から9.4ポイントも急落し、内閣発足後、過去最低となりました。',
+            exampleJaHtml:
+              '<ruby>高市内閣<rt>たかいちないかく</rt></ruby>の<ruby>支持率<rt>しじりつ</rt></ruby>は55.5％と、<ruby>前回<rt>ぜんかい</rt></ruby>11<ruby>月<rt>がつ</rt></ruby>の<ruby>調査<rt>ちょうさ</rt></ruby>から9.4ポイントも<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>急落<rt>きゅうらく</rt></ruby></span>し、<ruby>内閣発足後<rt>ないかくほっそくご</rt></ruby>、<ruby>過去最低<rt>かこさいてい</rt></ruby>となりました。',
+            exampleZh: '高市內閣支持率為 55.5%，較上次 11 月的調查驟降 9.4 個百分點，創下內閣成立以來新低。',
+            sourceName: 'しんぶん赤旗（JNN 民調）'
+          },
+          {
+            id: 'w_20261208_2',
+            kanji: '上回る',
+            kana: 'うわまわる',
+            romaji: 'uwamawaru',
+            pos: '動詞（五段）',
+            pitchType: '3型 中高型',
+            moras: ['う', 'わ', 'ま', 'わ', 'る'],
+            pitchPattern: [0, 1, 1, 0, 0],
+            meaning: '超過、高於（預期、標準或對照數據）',
+            pronunciationTip:
+              '「上」在此不念うえ而念「うわ」，整體五拍中第 2、3 拍「わ・ま」最高，後面「わ・る」下降。反義詞為「下回る（したまわる，低於）」。',
+            exampleJa: '「成立を急ぐ必要はない」との回答は49％で、「今の国会で成立させるべき」の42％を上回りました。',
+            exampleJaHtml:
+              '「<ruby>成立<rt>せいりつ</rt></ruby>を<ruby>急<rt>いそ</rt></ruby>ぐ<ruby>必要<rt>ひつよう</rt></ruby>はない」との<ruby>回答<rt>かいとう</rt></ruby>は49％で、「<ruby>今<rt>いま</rt></ruby>の<ruby>国会<rt>こっかい</rt></ruby>で<ruby>成立<rt>せいりつ</rt></ruby>させるべき」の42％を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>上回<rt>うわまわ</rt></ruby>りました</span>。',
+            exampleZh: '回答「無須急著通過」的比例為 49%，高於「應於本屆國會通過」的 42%。',
+            sourceName: 'しんぶん赤旗（JNN 民調）'
+          },
+          {
+            id: 'w_20261208_3',
+            kanji: '策定する',
+            kana: 'さくていする',
+            romaji: 'sakutei suru（自然發音 sakutē suru）',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['さ', 'く', 'て', 'い'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '制定、擬定（計畫、方針、政策等）',
+            pronunciationTip:
+              '「てい」屬於え段加い，自然口語拉長為 tē；常用於正式新聞與商務語境，如「計画を策定する（制定計畫）」、「方針を策定する（擬定方針）」。',
+            exampleJa: '筋萎縮性側索硬化症(ALS)治療向けの新たな核酸医薬品について、実用化に向けた事業化方針を策定。',
+            exampleJaHtml:
+              '<ruby>筋萎縮性側索硬化症<rt>きんいしゅくせいそくさくこうかしょう</rt></ruby>(ALS)<ruby>治療向<rt>ちりょうむ</rt></ruby>けの<ruby>新<rt>あら</rt></ruby>たな<ruby>核酸医薬品<rt>かくさんいやくひん</rt></ruby>について、<ruby>実用化<rt>じつようか</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>事業化方針<rt>じぎょうかほうしん</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>策定<rt>さくてい</rt></ruby></span>。',
+            exampleZh: '針對漸凍人症（ALS）治療用的新型核酸藥物，制定邁向實用化的商業化方針。',
+            sourceName: '株探'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261207',
+        vol: '02',
+        date: '2026-12-07',
+        dateDisplay: '2026年12月7日（月）',
+        title: '吉伊卡哇登紅白特別舞台・東大 150 週年 150 日圓學生餐',
+        articles: [
+          {
+            titleZh: '《吉伊卡哇》確定登上第 77 屆 NHK 紅白歌唱大賽特別舞台',
+            titleJa: '「ちいかわ」第77回NHK紅白歌合戦スペシャルステージが決定',
+            category: '文化・娛樂',
+            sourceName: '映画.com',
+            sourceUrl: 'https://eiga.com/l/JPuHa',
+            summaryJaHtml:
+              '<ruby>第<rt>だい</rt></ruby>77<ruby>回<rt>かい</rt></ruby>NHK<ruby>紅白歌合戦<rt>こうはくうたがっせん</rt></ruby>の<ruby>特別企画<rt>とくべつきかく</rt></ruby>として、「ちいかわ」スペシャルステージが<ruby>行<rt>おこな</rt></ruby>われることが<ruby>決定<rt>けってい</rt></ruby>しました。ちいかわ、はちわれ、うさぎらおなじみのキャラクターたちがNHKホールに<ruby>集合<rt>しゅうごう</rt></ruby>し、<ruby>大<rt>だい</rt></ruby>ヒット<ruby>公開中<rt>こうかいちゅう</rt></ruby>の『<ruby>映画<rt>えいが</rt></ruby>ちいかわ <ruby>人魚<rt>にんぎょ</rt></ruby>の<ruby>島<rt>しま</rt></ruby>のひみつ』の<ruby>楽曲<rt>がっきょく</rt></ruby>を<button type="button" data-jump-vocab="w_20261207_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>披露<rt>ひろう</rt></ruby></button>します。',
+            summaryZh:
+              '第 77 屆 NHK 紅白歌唱大賽宣布推出《吉伊卡哇》特別企劃舞台，吉伊卡哇、小八貓與烏薩奇等熟悉角色將齊聚 NHK Hall，現場演出熱映電影《電影吉伊卡哇 人魚之島的秘密》的樂曲，也引發外界期待與其他歌手的跨界合作。'
+          },
+          {
+            titleZh: '東京大學創立 150 週年學生應援企劃：150 日圓特別餐點',
+            titleJa: '東京大学創立150周年記念 学生応援企画 150円特別メニューを提供',
+            category: '教育・社會',
+            sourceName: '共同通信 PR',
+            sourceUrl: 'https://www.kyodo.co.jp/pr/2026-12-07_4054463/',
+            summaryJaHtml:
+              'Ｓｋｙ<ruby>株式会社<rt>かぶしきがいしゃ</rt></ruby>は、<ruby>東京大学<rt>とうきょうだいがく</rt></ruby><ruby>創立<rt>そうりつ</rt></ruby>150<ruby>周年記念<rt>しゅうねんきねん</rt></ruby>の<ruby>特別企画<rt>とくべつきかく</rt></ruby>に<ruby>協賛<rt>きょうさん</rt></ruby>し、12月7日から11日までの5<ruby>日間<rt>かかん</rt></ruby>、<ruby>本郷<rt>ほんごう</rt></ruby>・<ruby>駒場<rt>こまば</rt></ruby><ruby>食堂<rt>しょくどう</rt></ruby>で「チキンカツミートソース<ruby>丼<rt>どん</rt></ruby>」を150<ruby>円<rt>えん</rt></ruby>で<ruby>提供<rt>ていきょう</rt></ruby>します。<ruby>物価高騰<rt>ぶっかこうとう</rt></ruby>のなか、<ruby>学生<rt>がくせい</rt></ruby>の<ruby>経済的負担<rt>けいざいてきふたん</rt></ruby>を<button type="button" data-jump-vocab="w_20261207_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>軽減<rt>けいげん</rt></ruby></button>し、<ruby>学業<rt>がくぎょう</rt></ruby>に<button type="button" data-jump-vocab="w_20261207_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>専念<rt>せんねん</rt></ruby></button>できるよう<ruby>支援<rt>しえん</rt></ruby>する<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みです。',
+            summaryZh:
+              '日本企業 Sky 贊助東京大學創立 150 週年紀念學生應援企劃，自 12 月 7 日至 11 日共 5 天，在本鄉與駒場校區學生食堂以 150 日圓特價提供「炸雞排肉醬丼」（每日上限 800 份，共 4,000 份），希望在物價高漲下減輕學生經濟負擔，讓學生能專心投入學業。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261207_1',
+            kanji: '披露する',
+            kana: 'ひろうする',
+            romaji: 'hirō suru',
+            pos: '動詞（サ變）',
+            pitchType: '1型 頭高型',
+            moras: ['ひ', 'ろ', 'う'],
+            pitchPattern: [1, 0, 0],
+            meaning: '發表、公開演出、展示（歌曲或才藝）',
+            pronunciationTip:
+              '「ひ」音高最高，接著「ろう」往下降並發成お段長音（rō），注意不要念成「羅・烏」，把母音 o 平順拉長即可。',
+            exampleJa: '大ヒット公開中の「映画ちいかわ 人魚の島のひみつ」の楽曲を披露する。',
+            exampleJaHtml:
+              '<ruby>大<rt>だい</rt></ruby>ヒット<ruby>公開中<rt>こうかいちゅう</rt></ruby>の「<ruby>映画<rt>えいが</rt></ruby>ちいかわ <ruby>人魚<rt>にんぎょ</rt></ruby>の<ruby>島<rt>しま</rt></ruby>のひみつ」の<ruby>楽曲<rt>がっきょく</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>披露<rt>ひろう</rt></ruby>する</span>。',
+            exampleZh: '公開演出熱映中的《電影吉伊卡哇 人魚之島的秘密》的樂曲。',
+            sourceName: '映画.com'
+          },
+          {
+            id: 'w_20261207_2',
+            kanji: '軽減',
+            kana: 'けいげん',
+            romaji: 'keigen（自然發音 kēgen）',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['け', 'い', 'げ', 'ん'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '減輕、緩和（負擔、壓力、痛苦等）',
+            pronunciationTip:
+              '「けい」屬於え段加い，自然口語常拉長成 kē；「げ」為濁音 g，接撥音「ん」時舌根自然收尾，整體呈低→高→高→高。',
+            exampleJa: '物価が高騰するなか、学生の経済的負担を軽減し、健康的な生活を維持しながら学業に専念できるよう支援する。',
+            exampleJaHtml:
+              '<ruby>物価<rt>ぶっか</rt></ruby>が<ruby>高騰<rt>こうとう</rt></ruby>するなか、<ruby>学生<rt>がくせい</rt></ruby>の<ruby>経済的負担<rt>けいざいてきふたん</rt></ruby>を<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>軽減<rt>けいげん</rt></ruby></span>し、<ruby>健康的<rt>けんこうてき</rt></ruby>な<ruby>生活<rt>せいかつ</rt></ruby>を<ruby>維持<rt>いじ</rt></ruby>しながら<ruby>学業<rt>がくぎょう</rt></ruby>に<ruby>専念<rt>せんねん</rt></ruby>できるよう<ruby>支援<rt>しえん</rt></ruby>する。',
+            exampleZh: '在物價高漲的情況下，減輕學生的經濟負擔，支援他們在維持健康生活的同時專心於學業。',
+            sourceName: '共同通信 PR'
+          },
+          {
+            id: 'w_20261207_3',
+            kanji: '専念する',
+            kana: 'せんねんする',
+            romaji: 'sennen suru',
+            pos: '動詞（サ變）',
+            pitchType: '3型 中高型',
+            moras: ['せ', 'ん', 'ね', 'ん'],
+            pitchPattern: [0, 1, 1, 0],
+            meaning: '專心致力於、專注於（學業、研究、工作）',
+            pronunciationTip:
+              '兩個撥音「ん」都必須佔滿一拍，念起來是「せ・ん・ね・ん」四拍節奏，其中「ん・ね」略高，尾音「ん」自然下降。',
+            exampleJa: '健康的な生活を維持しながら学業に専念できるよう支援する本企画に賛同し、協賛することを決定しました。',
+            exampleJaHtml:
+              '<ruby>健康的<rt>けんこうてき</rt></ruby>な<ruby>生活<rt>せいかつ</rt></ruby>を<ruby>維持<rt>いじ</rt></ruby>しながら<ruby>学業<rt>がくぎょう</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>専念<rt>せんねん</rt></ruby></span>できるよう<ruby>支援<rt>しえん</rt></ruby>する<ruby>本企画<rt>ほんきかく</rt></ruby>に<ruby>賛同<rt>さんどう</rt></ruby>し、<ruby>協賛<rt>きょうさん</rt></ruby>することを<ruby>決定<rt>けってい</rt></ruby>しました。',
+            exampleZh: '認同這項支援學生在維持健康生活的同時能專心於學業的企劃，因此決定參與贊助。',
+            sourceName: '共同通信 PR'
+          }
+        ]
+      },
+      {
+        id: 'issue_20261206',
+        vol: '01',
+        date: '2026-12-06',
+        dateDisplay: '2026年12月6日（日）',
+        title: '九州破紀錄大雨・NHK《超 AI 社會》',
+        articles: [
+          {
+            titleZh: '九州與中國地方出現 12 月破紀錄大雨',
+            titleJa: '九州や中国地方で12月としては記録的な大雨',
+            category: '氣象・社會',
+            sourceName: 'tenki.jp',
+            sourceUrl: 'https://tenki.jp/forecaster/y_nakagawa/2026/12/06/41551.html',
+            summaryJaHtml:
+              '<ruby>低気圧<rt>ていきあつ</rt></ruby>と<ruby>前線<rt>ぜんせん</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>で、<ruby>九州<rt>きゅうしゅう</rt></ruby>や<ruby>中国地方<rt>ちゅうごくちほう</rt></ruby>では12月としては<button type="button" data-jump-vocab="w_20261206_1" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>異例<rt>いれい</rt></ruby></button>の<ruby>大雨<rt>おおあめ</rt></ruby>となっています。<ruby>福岡県<rt>ふくおかけん</rt></ruby>の<ruby>添田<rt>そえだ</rt></ruby>では1<ruby>時間<rt>じかん</rt></ruby>に71.5ミリと<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>激<rt>はげ</rt></ruby>しい<ruby>雨<rt>あめ</rt></ruby>を<ruby>観測<rt>かんそく</rt></ruby>し、12月1<ruby>位<rt>い</rt></ruby>を<ruby>更新<rt>こうしん</rt></ruby>しました。たった1<ruby>時間<rt>じかん</rt></ruby>で、12月ひと<ruby>月分<rt>つきぶん</rt></ruby>に<button type="button" data-jump-vocab="w_20261206_2" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>相当<rt>そうとう</rt></ruby>する</button><ruby>雨<rt>あめ</rt></ruby>が<ruby>一気<rt>いっき</rt></ruby>に<ruby>降<rt>ふ</rt></ruby>ったことになります。',
+            summaryZh:
+              '受低氣壓與鋒面影響，日本九州與中國地方今日降下 12 月罕見的紀錄性大雨。福岡縣添田町 1 小時降水量達 71.5 毫米，刷新 12 月歷史新高，僅 1 小時就降下幾乎相當於當地 12 月整月平均值（74.7 毫米）的雨量。'
+          },
+          {
+            titleZh: 'NHK 特別節目《超 AI 社會》聚焦「創造性」',
+            titleJa: 'NHKスペシャル『超AI社会』テーマは「創造性」',
+            category: '科技・文化',
+            sourceName: 'MANTANWEB',
+            sourceUrl: 'https://mantan-web.jp/article/20261206dog00m200013000a.html',
+            summaryJaHtml:
+              '12月6日<ruby>午後<rt>ごご</rt></ruby>9<ruby>時<rt>じ</rt></ruby>からNHK<ruby>総合<rt>そうごう</rt></ruby>で<ruby>放送<rt>ほうそう</rt></ruby>されるNHKスペシャル『<ruby>超<rt>ちょう</rt></ruby>AI<ruby>社会<rt>しゃかい</rt></ruby>』<ruby>第<rt>だい</rt></ruby>2<ruby>弾<rt>だん</rt></ruby>のテーマは「<ruby>創造性<rt>そうぞうせい</rt></ruby>」。<ruby>映画<rt>えいが</rt></ruby>や<ruby>音楽<rt>おんがく</rt></ruby>の<ruby>分野<rt>ぶんや</rt></ruby>でAI<ruby>作品<rt>さくひん</rt></ruby>が<button type="button" data-jump-vocab="w_20261206_3" class="vocab-inline-pill inline font-semibold text-vermilion bg-vermilionSoft px-1.5 py-0.5 rounded border border-orange-200 hover:bg-orange-100 transition mx-0.5"><ruby>急増<rt>きゅうぞう</rt></ruby></button>する<ruby>中<rt>なか</rt></ruby>、<ruby>又吉直樹<rt>またよしなおき</rt></ruby>さんと<ruby>野田洋次郎<rt>のだようじろう</rt></ruby>さんが<ruby>実際<rt>じっさい</rt></ruby>のAIと<ruby>激論<rt>げきろん</rt></ruby>します。',
+            summaryZh:
+              'NHK 綜合台於今日晚間 9 點播出《超 AI 社會》系列第 2 彈，以「創造性」為題，探討電影與音樂領域 AI 作品急劇增加下，人類創作與 AI 的關係，並由作家又吉直樹與樂團 RADWIMPS 主唱野田洋次郎與 AI 展開激辯。'
+          }
+        ],
+        vocab: [
+          {
+            id: 'w_20261206_1',
+            kanji: '異例',
+            kana: 'いれい',
+            romaji: 'irei（自然發音 irē）',
+            pos: '名詞・な形容詞',
+            pitchType: '0型 平板型',
+            moras: ['い', 'れ', 'い'],
+            pitchPattern: [0, 1, 1],
+            meaning: '破例、罕見、異常',
+            pronunciationTip:
+              '「い」像中文「衣」，短促清晰；「れ」舌尖輕彈上齒齦（不捲舌），後面緊接「い」時在自然日語中會發成え段長音（rē），平順拉長一拍，不要斷開念成「雷・衣」。重音為低→高→高，後面接助詞「の」時音高維持不降。',
+            exampleJa: '多くの地点で12月としては異例の大雨となっています。',
+            exampleJaHtml:
+              '<ruby>多<rt>おお</rt></ruby>くの<ruby>地点<rt>ちてん</rt></ruby>で12月としては<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>異例<rt>いれい</rt></ruby></span>の<ruby>大雨<rt>おおあめ</rt></ruby>となっています。',
+            exampleZh: '許多地點出現以 12 月來說相當罕見的大雨。',
+            sourceName: 'tenki.jp'
+          },
+          {
+            id: 'w_20261206_2',
+            kanji: '相当する',
+            kana: 'そうとうする',
+            romaji: 'sōtō suru',
+            pos: '動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['そ', 'う', 'と', 'う', 'す', 'る'],
+            pitchPattern: [0, 1, 1, 1, 1, 1],
+            meaning: '相當於、等同於',
+            pronunciationTip:
+              '「そう」與「とう」皆為お段長音（sō / tō），發音時把母音「o」平穩拉長一拍，不要念成「搜・投」的雙母音。',
+            exampleJa: 'たった1時間で、12月ひと月分に相当する雨が一気に降ったことになります。',
+            exampleJaHtml:
+              'たった1<ruby>時間<rt>じかん</rt></ruby>で、12月ひと<ruby>月分<rt>つきぶん</rt></ruby>に<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>相当<rt>そうとう</rt></ruby>する</span><ruby>雨<rt>あめ</rt></ruby>が<ruby>一気<rt>いっき</rt></ruby>に<ruby>降<rt>ふ</rt></ruby>ったことになります。',
+            exampleZh: '等於僅僅 1 小時內，就一口氣降下了相當於 12 月一整個月分量的雨。',
+            sourceName: 'tenki.jp'
+          },
+          {
+            id: 'w_20261206_3',
+            kanji: '急増',
+            kana: 'きゅうぞう',
+            romaji: 'kyūzō',
+            pos: '名詞・動詞（サ變）',
+            pitchType: '0型 平板型',
+            moras: ['きゅ', 'う', 'ぞ', 'う'],
+            pitchPattern: [0, 1, 1, 1],
+            meaning: '急劇增加、驟增',
+            pronunciationTip:
+              '「きゅう」是拗音加長音（kyū），「ぞう」是濁音「z」加お段長音（zō）；念「ぞ」時注意聲帶震動並拉長母音。',
+            exampleJa: '映画や音楽の分野でAI作品が急増。',
+            exampleJaHtml:
+              '<ruby>映画<rt>えいが</rt></ruby>や<ruby>音楽<rt>おんがく</rt></ruby>の<ruby>分野<rt>ぶんや</rt></ruby>でAI<ruby>作品<rt>さくひん</rt></ruby>が<span class="font-bold text-vermilion underline decoration-orange-300 underline-offset-4"><ruby>急増<rt>きゅうぞう</rt></ruby></span>。',
+            exampleZh: '在電影與音樂領域，AI 作品急劇增加。',
+            sourceName: 'MANTANWEB'
+          }
+        ]
+      }
+    ];
+
+    // App State
+    let state = {
+      issues: INITIAL_ISSUES,
+      activeView: 'reading', // 'reading' | 'flashcard' | 'index'
+      activeIssueId: INITIAL_ISSUES[0].id,
+      showFurigana: true,
+      showZh: true,
+      masteredIds: {},
+      bookmarkedIds: {},
+      fcFilter: 'all', // 'all' | 'unmastered' | 'bookmarked'
+      fcIndex: 0,
+      fcFlipped: false,
+      idxFilter: 'all', // 'all' | 'unmastered' | 'mastered' | 'bookmarked'
+      idxSearch: ''
+    };
+
+    // Safe localStorage persistence
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.issues) && parsed.issues.length > 0) {
+          const savedIds = new Set(parsed.issues.map((i) => i.id));
+          const newBundled = INITIAL_ISSUES.filter((i) => !savedIds.has(i.id));
+          state.issues = [...newBundled, ...parsed.issues];
+          state.activeIssueId = state.issues[0].id;
+        }
+        if (parsed.masteredIds && typeof parsed.masteredIds === 'object') {
+          state.masteredIds = parsed.masteredIds;
+        }
+        if (parsed.bookmarkedIds && typeof parsed.bookmarkedIds === 'object') {
+          state.bookmarkedIds = parsed.bookmarkedIds;
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            issues: state.issues,
+            masteredIds: state.masteredIds,
+            bookmarkedIds: state.bookmarkedIds
+          })
+        );
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    // Toast feedback
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // Japanese Web Speech API Pronunciation
+    function speakJapanese(text, rate = 0.88) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀功能');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const jpVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
+        if (jpVoice) utter.voice = jpVoice;
+        utter.onerror = () => showToast('語音播放失敗，請確認裝置已啟用日文語音');
+        window.speechSynthesis.speak(utter);
+        showToast('正在朗讀：' + (text.length > 14 ? text.slice(0, 14) + '…' : text));
+      } catch (e) {
+        showToast('無法啟動語音朗讀');
+      }
+    }
+
+    // Escape HTML for user-added entries
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Build inline Pitch Accent SVG
+    function renderPitchSvg(moras, pattern) {
+      if (!Array.isArray(moras) || !Array.isArray(pattern) || moras.length === 0) return '';
+      const step = 28;
+      const padX = 16;
+      const width = padX * 2 + (moras.length - 1) * step;
+      const yLow = 28;
+      const yHigh = 10;
+
+      const points = moras.map((m, i) => ({
+        m,
+        x: padX + i * step,
+        y: pattern[i] ? yHigh : yLow
+      }));
+
+      const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+      const circles = points
+        .map(
+          (p) =>
+            `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#C2410C" />` +
+            `<text x="${p.x}" y="46" text-anchor="middle" font-size="11" fill="#57534E" font-family="sans-serif">${escapeHtml(p.m)}</text>`
+        )
+        .join('');
+
+      return `
+        <svg width="${width}" height="52" viewBox="0 0 ${width} 52" class="inline-block align-middle" aria-label="日文重音曲線">
+          <path d="${pathD}" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function getAllVocab() {
+      const list = [];
+      state.issues.forEach((issue) => {
+        issue.vocab.forEach((v) => {
+          list.push({ ...v, issueId: issue.id, issueDate: issue.date, issueVol: issue.vol });
+        });
+      });
+      return list;
+    }
+
+    function getActiveIssue() {
+      return state.issues.find((i) => i.id === state.activeIssueId) || state.issues[0];
+    }
+
+    // Render Sidebar
+    function renderSidebar() {
+      const allVocab = getAllVocab();
+      const totalWords = allVocab.length;
+      const masteredCount = allVocab.filter((v) => state.masteredIds[v.id]).length;
+      const unmasteredCount = totalWords - masteredCount;
+      const pct = totalWords > 0 ? Math.round((masteredCount / totalWords) * 100) : 0;
+
+      document.getElementById('navIssueCount').textContent = `${state.issues.length} 篇`;
+      document.getElementById('navUnmasteredBadge').textContent = unmasteredCount > 0 ? `${unmasteredCount} 待學` : '全掌握';
+      document.getElementById('navTotalWordsBadge').textContent = `${totalWords} 詞`;
+      document.getElementById('sidebarProgressText').textContent = `${masteredCount} / ${totalWords} 已掌握`;
+      document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+
+      // Nav active styles
+      document.querySelectorAll('.nav-view-btn').forEach((btn) => {
+        const isActive = btn.dataset.view === state.activeView;
+        btn.className = `nav-view-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition ${
+          isActive ? 'bg-indigoJp text-white shadow-sm' : 'text-ink hover:bg-stone-200/70'
+        }`;
+      });
+
+      // Folder issue list
+      const listEl = document.getElementById('issueListContainer');
+      listEl.innerHTML = state.issues
+        .map((issue) => {
+          const isSelected = state.activeView === 'reading' && issue.id === state.activeIssueId;
+          const mCount = issue.vocab.filter((v) => state.masteredIds[v.id]).length;
+          const vTotal = issue.vocab.length;
+          return `
+            <button type="button" data-select-issue="${issue.id}" class="w-full text-left px-3 py-2.5 rounded-xl border transition ${
+              isSelected
+                ? 'bg-white border-indigoJp/35 shadow-sm'
+                : 'bg-transparent border-transparent hover:bg-white/60'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold ${isSelected ? 'text-indigoJp' : 'text-ink'} flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-vermilion' : 'text-inkMuted'}"></i>
+                  ${escapeHtml(issue.date)}
+                </span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${
+                  mCount === vTotal && vTotal > 0 ? 'bg-sageSoft text-sage font-semibold' : 'bg-stone-200/70 text-inkMuted'
+                }">${mCount}/${vTotal}</span>
+              </div>
+              <div class="text-xs text-inkMuted truncate mt-1 pl-5">Vol. ${escapeHtml(issue.vol)} · ${escapeHtml(issue.title)}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      const active = getActiveIssue();
+      if (active) {
+        document.getElementById('mobileIssueSubtitle').textContent = `${active.date} · Vol. ${active.vol}`;
+      }
+    }
+
+    // Render Reading View
+    function renderReadingView() {
+      const issue = getActiveIssue();
+      if (!issue) return;
+
+      document.getElementById('issueVolBadge').textContent = `VOL. ${issue.vol}`;
+      document.getElementById('issueDateMeta').textContent = issue.dateDisplay || issue.date;
+      document.getElementById('issueHeading').textContent = issue.title;
+
+      const mCount = issue.vocab.filter((v) => state.masteredIds[v.id]).length;
+      document.getElementById('issueMasteryPill').textContent = `本篇已掌握 ${mCount} / ${issue.vocab.length}`;
+
+      // Toggle button styles
+      const fBtn = document.getElementById('toggleFuriganaBtn');
+      fBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+        state.showFurigana
+          ? 'bg-indigoJp text-white border-indigoJp'
+          : 'bg-white text-inkMuted border-stoneBorder hover:border-indigoJp/40'
+      }`;
+      fBtn.querySelector('span').textContent = `假名標註：${state.showFurigana ? '開' : '關'}`;
+
+      const zBtn = document.getElementById('toggleZhBtn');
+      zBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+        state.showZh
+          ? 'bg-indigoJp text-white border-indigoJp'
+          : 'bg-white text-inkMuted border-stoneBorder hover:border-indigoJp/40'
+      }`;
+      zBtn.querySelector('span').textContent = `中文翻譯：${state.showZh ? '開' : '關'}`;
+
+      const readingSection = document.getElementById('view-reading');
+      readingSection.classList.toggle('hide-furigana', !state.showFurigana);
+      readingSection.classList.toggle('hide-zh', !state.showZh);
+
+      // News Cards
+      const newsEl = document.getElementById('newsCardsContainer');
+      newsEl.innerHTML = issue.articles
+        .map(
+          (art, idx) => `
+          <article class="bg-white rounded-2xl border border-stoneBorder p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-indigoJp">
+                ${escapeHtml(art.category || '日本新聞')}
+              </span>
+              ${
+                art.sourceUrl
+                  ? `<a href="${escapeHtml(art.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-indigoJp hover:text-vermilion transition">
+                      <span>${escapeHtml(art.sourceName || '閱讀原文')}</span>
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>`
+                  : `<span class="text-xs text-inkMuted">${escapeHtml(art.sourceName || '')}</span>`
+              }
+            </div>
+            <h4 class="font-serif text-lg font-bold text-ink leading-snug mb-3">${escapeHtml(art.titleZh)}</h4>
+            <p class="text-[15px] leading-8 text-ink bg-washi/90 rounded-xl p-4 border border-stoneBorder/70">
+              ${art.summaryJaHtml || escapeHtml(art.summaryJa || '')}
+            </p>
+            <p class="zh-block text-sm leading-relaxed text-inkMuted mt-3 pl-3 border-l-2 border-indigoJp/30">
+              ${escapeHtml(art.summaryZh)}
+            </p>
+          </article>
+        `
+        )
+        .join('');
+
+      // Vocab Cards
+      const vocabEl = document.getElementById('vocabCardsContainer');
+      vocabEl.innerHTML = issue.vocab
+        .map((v, i) => {
+          const isMastered = Boolean(state.masteredIds[v.id]);
+          const isBookmarked = Boolean(state.bookmarkedIds[v.id]);
+          return `
+            <article id="card-${v.id}" class="bg-white rounded-2xl border ${
+              isMastered ? 'border-emerald-300' : 'border-stoneBorder'
+            } p-5 sm:p-6 shadow-sm transition">
+              <!-- Card Top Row -->
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-stoneBorder/70">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="text-xs font-bold text-vermilion">0${i + 1}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-md bg-stone-100 text-inkMuted font-medium">${escapeHtml(v.pos)}</span>
+                    ${
+                      v.pitchType
+                        ? `<span class="text-xs px-2 py-0.5 rounded-md bg-vermilionSoft text-vermilion font-medium">${escapeHtml(v.pitchType)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-3">
+                    <h4 class="font-serif text-2xl sm:text-3xl font-bold text-ink tracking-wide">
+                      <ruby>${escapeHtml(v.kanji)}<rt>${escapeHtml(v.kana)}</rt></ruby>
+                    </h4>
+                    <span class="text-sm text-inkMuted font-mono">${escapeHtml(v.romaji || '')}</span>
+                  </div>
+                  <div class="zh-block mt-2 text-base font-bold text-indigoJp">
+                    ${escapeHtml(v.meaning)}
+                  </div>
+                </div>
+
+                <!-- Pitch SVG & Quick Controls -->
+                <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3">
+                  ${
+                    v.moras && v.pitchPattern
+                      ? `<div class="bg-washi px-3 py-1 rounded-xl border border-stoneBorder/80">${renderPitchSvg(v.moras, v.pitchPattern)}</div>`
+                      : ''
+                  }
+                  <div class="flex items-center gap-1.5 no-print">
+                    <button type="button" data-speak-text="${escapeHtml(v.kana || v.kanji)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigoJp text-white hover:bg-indigoJp/90 transition">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      聽發音
+                    </button>
+                    <button type="button" data-toggle-bookmark="${v.id}" aria-label="收藏單字" class="p-1.5 rounded-lg border transition ${
+                      isBookmarked
+                        ? 'bg-amber-50 border-amber-300 text-amber-600'
+                        : 'bg-white border-stoneBorder text-inkMuted hover:text-amber-600'
+                    }">
+                      <i data-lucide="star" class="w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}"></i>
+                    </button>
+                    <button type="button" data-toggle-mastered="${v.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                      isMastered
+                        ? 'bg-sageSoft border-emerald-300 text-sage'
+                        : 'bg-white border-stoneBorder text-inkMuted hover:border-sage hover:text-sage'
+                    }">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                      ${isMastered ? '已掌握' : '標記掌握'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pronunciation Guide -->
+              ${
+                v.pronunciationTip
+                  ? `<div class="mt-4 bg-washi rounded-xl p-3.5 border border-stoneBorder/70 flex items-start gap-2.5">
+                      <i data-lucide="mic" class="w-4 h-4 text-vermilion shrink-0 mt-0.5"></i>
+                      <div class="text-xs leading-relaxed text-inkMuted">
+                        <span class="font-semibold text-ink">發音技巧：</span>${escapeHtml(v.pronunciationTip)}
+                      </div>
+                    </div>`
+                  : ''
+              }
+
+              <!-- Example Sentence -->
+              <div class="mt-4 rounded-xl bg-indigoJp/[0.03] border border-indigoJp/15 p-4">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigoJp">新聞原句例句</span>
+                  <button type="button" data-speak-text="${escapeHtml(v.exampleJa)}" class="inline-flex items-center gap-1 text-xs font-medium text-indigoJp hover:text-vermilion transition no-print">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                    朗讀例句
+                  </button>
+                </div>
+                <p class="text-[15px] leading-8 text-ink">
+                  ${v.exampleJaHtml || escapeHtml(v.exampleJa)}
+                </p>
+                <p class="zh-block text-sm text-inkMuted mt-1.5">
+                  ${escapeHtml(v.exampleZh)}
+                </p>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // Render Flashcard View
+    function getFilteredFlashcards() {
+      const all = getAllVocab();
+      if (state.fcFilter === 'unmastered') return all.filter((v) => !state.masteredIds[v.id]);
+      if (state.fcFilter === 'bookmarked') return all.filter((v) => state.bookmarkedIds[v.id]);
+      return all;
+    }
+
+    function renderFlashcardView() {
+      document.querySelectorAll('.fc-filter-btn').forEach((btn) => {
+        const active = btn.dataset.fcFilter === state.fcFilter;
+        btn.className = `fc-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition ${
+          active ? 'bg-indigoJp text-white' : 'bg-white border border-stoneBorder text-inkMuted hover:text-ink'
+        }`;
+      });
+
+      const cards = getFilteredFlashcards();
+      const stage = document.getElementById('flashcardStage');
+
+      if (cards.length === 0) {
+        stage.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-10 text-center">
+            <p class="text-base font-semibold text-ink">目前這個分類沒有單字</p>
+            <p class="text-xs text-inkMuted mt-1">切換上方篩選條件，或回到閱讀筆記新增內容。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.fcIndex >= cards.length) state.fcIndex = 0;
+      if (state.fcIndex < 0) state.fcIndex = cards.length - 1;
+
+      const card = cards[state.fcIndex];
+      const isMastered = Boolean(state.masteredIds[card.id]);
+
+      stage.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-inkMuted mb-3">
+          <span>進度：第 <strong class="text-ink">${state.fcIndex + 1}</strong> / ${cards.length} 張</span>
+          <span>來源日期：${escapeHtml(card.issueDate)}</span>
+        </div>
+
+        <div class="perspective-1000">
+          <div id="fcFlipBox" class="flip-card-inner ${state.fcFlipped ? 'is-flipped' : ''} cursor-pointer min-h-[340px]">
+            <!-- Front -->
+            <div class="flip-card-face bg-white rounded-2xl border border-stoneBorder shadow-sm p-8 flex flex-col items-center justify-center text-center min-h-[340px]">
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-stone-100 text-inkMuted mb-5">${escapeHtml(card.pos)}</span>
+              <div class="font-serif text-4xl sm:text-5xl font-bold text-ink tracking-wider mb-3">${escapeHtml(card.kanji)}</div>
+              <div class="text-sm text-inkMuted mb-6">點擊卡片查看讀音、意思與例句</div>
+              <button type="button" data-speak-text="${escapeHtml(card.kana || card.kanji)}" data-stop-flip="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-indigoJp text-white hover:bg-indigoJp/90 transition">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                先聽發音
+              </button>
+            </div>
+
+            <!-- Back -->
+            <div class="flip-card-face flip-card-back absolute inset-0 bg-white rounded-2xl border-2 border-indigoJp/30 shadow-sm p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-sm font-bold text-vermilion">${escapeHtml(card.kana)} · ${escapeHtml(card.romaji || '')}</span>
+                  ${
+                    card.pitchType
+                      ? `<span class="text-xs px-2 py-0.5 rounded bg-vermilionSoft text-vermilion">${escapeHtml(card.pitchType)}</span>`
+                      : ''
+                  }
+                </div>
+                <div class="text-2xl font-bold text-indigoJp mb-4">${escapeHtml(card.meaning)}</div>
+                <div class="rounded-xl bg-washi border border-stoneBorder p-4">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-inkMuted uppercase">新聞例句</span>
+                    <button type="button" data-speak-text="${escapeHtml(card.exampleJa)}" data-stop-flip="true" class="inline-flex items-center gap-1 text-xs font-medium text-indigoJp hover:text-vermilion">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      朗讀
+                    </button>
+                  </div>
+                  <p class="text-sm leading-7 text-ink">${escapeHtml(card.exampleJa)}</p>
+                  <p class="text-xs text-inkMuted mt-1.5">${escapeHtml(card.exampleZh)}</p>
+                </div>
+              </div>
+              <div class="text-center text-[11px] text-inkMuted pt-3">再次點擊可翻回正面</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="fcPrevBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stoneBorder text-ink hover:border-indigoJp/40 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              上一張
+            </button>
+            <button id="fcFlipBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stoneBorder text-ink hover:border-indigoJp/40 transition">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              翻面
+            </button>
+            <button id="fcNextBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stoneBorder text-ink hover:border-indigoJp/40 transition">
+              下一張
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <button type="button" data-toggle-mastered="${card.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            isMastered
+              ? 'bg-sage text-white hover:bg-sage/90'
+              : 'bg-vermilion text-white hover:bg-vermilion/90'
+          }">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            ${isMastered ? '已掌握（點擊取消）' : '標記為已掌握'}
+          </button>
+        </div>
+      `;
+    }
+
+    // Render Vocabulary Index View
+    function renderIndexView() {
+      document.querySelectorAll('.idx-filter-btn').forEach((btn) => {
+        const active = btn.dataset.idxFilter === state.idxFilter;
+        btn.className = `idx-filter-btn px-3 py-2 rounded-xl text-xs font-medium transition ${
+          active ? 'bg-indigoJp text-white' : 'bg-white border border-stoneBorder text-inkMuted hover:text-ink'
+        }`;
+      });
+
+      const q = state.idxSearch.trim().toLowerCase();
+      const filtered = getAllVocab().filter((v) => {
+        if (state.idxFilter === 'mastered' && !state.masteredIds[v.id]) return false;
+        if (state.idxFilter === 'unmastered' && state.masteredIds[v.id]) return false;
+        if (state.idxFilter === 'bookmarked' && !state.bookmarkedIds[v.id]) return false;
+        if (!q) return true;
+        return (
+          v.kanji.toLowerCase().includes(q) ||
+          v.kana.toLowerCase().includes(q) ||
+          v.meaning.toLowerCase().includes(q) ||
+          v.exampleJa.toLowerCase().includes(q)
+        );
+      });
+
+      const container = document.getElementById('indexListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-8 text-center text-sm text-inkMuted">
+            找不到符合條件的單字。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((v) => {
+          const isMastered = Boolean(state.masteredIds[v.id]);
+          const isBookmarked = Boolean(state.bookmarkedIds[v.id]);
+          return `
+            <div class="bg-white rounded-2xl border border-stoneBorder p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-2.5">
+                  <span class="font-serif text-xl font-bold text-ink">${escapeHtml(v.kanji)}</span>
+                  <span class="text-xs font-medium text-vermilion">${escapeHtml(v.kana)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-stone-100 text-inkMuted">${escapeHtml(v.pos)}</span>
+                  <span class="text-[11px] text-inkMuted">${escapeHtml(v.issueDate)}</span>
+                </div>
+                <div class="text-sm font-semibold text-indigoJp mt-1">${escapeHtml(v.meaning)}</div>
+                <div class="text-xs text-inkMuted mt-1 truncate">${escapeHtml(v.exampleJa)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-speak-text="${escapeHtml(v.kana || v.kanji)}" class="p-2 rounded-lg bg-indigoJp/10 text-indigoJp hover:bg-indigoJp hover:text-white transition" aria-label="朗讀單字">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-toggle-bookmark="${v.id}" class="p-2 rounded-lg border transition ${
+                  isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-stoneBorder text-inkMuted'
+                }" aria-label="收藏">
+                  <i data-lucide="star" class="w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}"></i>
+                </button>
+                <button type="button" data-toggle-mastered="${v.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                  isMastered ? 'bg-sageSoft border-emerald-300 text-sage' : 'bg-white border-stoneBorder text-inkMuted'
+                }">
+                  ${isMastered ? '已掌握' : '未掌握'}
+                </button>
+                <button type="button" data-open-issue-word="${v.issueId}|${v.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-washi border border-stoneBorder text-ink hover:border-indigoJp/40 transition">
+                  檢視筆記
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Master render
+    function renderAll() {
+      document.getElementById('view-reading').classList.toggle('hidden', state.activeView !== 'reading');
+      document.getElementById('view-flashcard').classList.toggle('hidden', state.activeView !== 'flashcard');
+      document.getElementById('view-index').classList.toggle('hidden', state.activeView !== 'index');
+
+      renderSidebar();
+      if (state.activeView === 'reading') renderReadingView();
+      if (state.activeView === 'flashcard') renderFlashcardView();
+      if (state.activeView === 'index') renderIndexView();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Mobile drawer helpers
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // Modal helpers
+    function openAddModal() {
+      const modal = document.getElementById('addIssueModal');
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('inputDate').value = today;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeAddModal() {
+      const modal = document.getElementById('addIssueModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Export / Import JSON backup
+    function exportBackupJson() {
+      const payload = JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          issues: state.issues,
+          masteredIds: state.masteredIds,
+          bookmarkedIds: state.bookmarkedIds
+        },
+        null,
+        2
+      );
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jp_news_notebook_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載本地 JSON 學習備份檔');
+    }
+
+    function handleImportJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.issues) || parsed.issues.length === 0) {
+            showToast('備份檔格式不正確');
+            return;
+          }
+          state.issues = parsed.issues;
+          state.activeIssueId = parsed.issues[0].id;
+          state.masteredIds = parsed.masteredIds || {};
+          state.bookmarkedIds = parsed.bookmarkedIds || {};
+          persistState();
+          renderAll();
+          showToast(`成功匯入 ${parsed.issues.length} 篇學習筆記`);
+        } catch (err) {
+          showToast('無法解析 JSON 檔案');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Event Wiring
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      renderAll();
+
+      // Mobile drawer
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+      document.getElementById('mobileQuickReviewBtn').addEventListener('click', () => {
+        state.activeView = 'flashcard';
+        state.fcFlipped = false;
+        renderAll();
+      });
+
+      // Sidebar view buttons
+      document.querySelectorAll('.nav-view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.view;
+          state.fcFlipped = false;
+          closeMobileSidebar();
+          renderAll();
+        });
+      });
+
+      // Reading toggles
+      document.getElementById('toggleFuriganaBtn').addEventListener('click', () => {
+        state.showFurigana = !state.showFurigana;
+        renderReadingView();
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('toggleZhBtn').addEventListener('click', () => {
+        state.showZh = !state.showZh;
+        renderReadingView();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      // Flashcard filters
+      document.querySelectorAll('.fc-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fcFilter = btn.dataset.fcFilter;
+          state.fcIndex = 0;
+          state.fcFlipped = false;
+          renderFlashcardView();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      // Index search & filters
+      document.getElementById('indexSearchInput').addEventListener('input', (e) => {
+        state.idxSearch = e.target.value;
+        renderIndexView();
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.querySelectorAll('.idx-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.idxFilter = btn.dataset.idxFilter;
+          renderIndexView();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      // Add modal
+      document.getElementById('openAddModalBtn').addEventListener('click', () => {
+        closeMobileSidebar();
+        openAddModal();
+      });
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+      document.getElementById('cancelAddModalBtn').addEventListener('click', closeAddModal);
+      document.getElementById('addIssueModal').addEventListener('click', (e) => {
+        if (e.target.id === 'addIssueModal') closeAddModal();
+      });
+
+      document.getElementById('addIssueForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById('inputDate').value;
+        const sourceName = document.getElementById('inputSourceName').value.trim() || '日本新聞';
+        const titleZh = document.getElementById('inputNewsTitleZh').value.trim();
+        const sourceUrl = document.getElementById('inputSourceUrl').value.trim();
+        const summaryJa = document.getElementById('inputSummaryJa').value.trim();
+        const summaryZh = document.getElementById('inputSummaryZh').value.trim();
+
+        const kanji = document.getElementById('inputVocabKanji').value.trim();
+        const kana = document.getElementById('inputVocabKana').value.trim();
+        const pos = document.getElementById('inputVocabPos').value.trim() || '名詞';
+        const meaning = document.getElementById('inputVocabMeaning').value.trim();
+        const romaji = document.getElementById('inputVocabRomaji').value.trim();
+        const exampleJa = document.getElementById('inputVocabExJa').value.trim();
+        const exampleZh = document.getElementById('inputVocabExZh').value.trim();
+
+        const nextVol = String(state.issues.length + 1).padStart(2, '0');
+        const newId = 'issue_' + Date.now();
+        const newIssue = {
+          id: newId,
+          vol: nextVol,
+          date: dateVal,
+          dateDisplay: dateVal,
+          title: titleZh,
+          articles: [
+            {
+              titleZh,
+              category: '每日新聞',
+              sourceName,
+              sourceUrl,
+              summaryJa,
+              summaryZh
+            }
+          ],
+          vocab: [
+            {
+              id: 'w_' + Date.now(),
+              kanji,
+              kana,
+              romaji,
+              pos,
+              meaning,
+              exampleJa,
+              exampleZh,
+              sourceName
+            }
+          ]
+        };
+
+        state.issues.unshift(newIssue);
+        state.activeIssueId = newId;
+        state.activeView = 'reading';
+        persistState();
+        e.target.reset();
+        closeAddModal();
+        renderAll();
+        showToast(`已新增 ${dateVal} 學習筆記`);
+      });
+
+      // Backup buttons
+      document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        handleImportJson(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Delegated clicks for dynamic elements
+      document.body.addEventListener('click', (e) => {
+        const speakBtn = e.target.closest('[data-speak-text]');
+        if (speakBtn) {
+          if (speakBtn.dataset.stopFlip) e.stopPropagation();
+          speakJapanese(speakBtn.dataset.speakText);
+          return;
+        }
+
+        const selectIssueBtn = e.target.closest('[data-select-issue]');
+        if (selectIssueBtn) {
+          state.activeIssueId = selectIssueBtn.dataset.selectIssue;
+          state.activeView = 'reading';
+          closeMobileSidebar();
+          renderAll();
+          return;
+        }
+
+        const jumpBtn = e.target.closest('[data-jump-vocab]');
+        if (jumpBtn) {
+          const targetId = 'card-' + jumpBtn.dataset.jumpVocab;
+          const cardEl = document.getElementById(targetId);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardEl.classList.remove('vocab-highlight-pulse');
+            void cardEl.offsetWidth;
+            cardEl.classList.add('vocab-highlight-pulse');
+          }
+          return;
+        }
+
+        const masterBtn = e.target.closest('[data-toggle-mastered]');
+        if (masterBtn) {
+          const wid = masterBtn.dataset.toggleMastered;
+          if (state.masteredIds[wid]) {
+            delete state.masteredIds[wid];
+            showToast('已移回待複習清單');
+          } else {
+            state.masteredIds[wid] = true;
+            showToast('太棒了！已標記為已掌握');
+          }
+          persistState();
+          renderAll();
+          return;
+        }
+
+        const bookmarkBtn = e.target.closest('[data-toggle-bookmark]');
+        if (bookmarkBtn) {
+          const wid = bookmarkBtn.dataset.toggleBookmark;
+          if (state.bookmarkedIds[wid]) {
+            delete state.bookmarkedIds[wid];
+            showToast('已取消收藏');
+          } else {
+            state.bookmarkedIds[wid] = true;
+            showToast('已加入收藏清單');
+          }
+          persistState();
+          renderAll();
+          return;
+        }
+
+        const openWordBtn = e.target.closest('[data-open-issue-word]');
+        if (openWordBtn) {
+          const [issueId, wordId] = openWordBtn.dataset.openIssueWord.split('|');
+          state.activeIssueId = issueId;
+          state.activeView = 'reading';
+          renderAll();
+          setTimeout(() => {
+            const cardEl = document.getElementById('card-' + wordId);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              cardEl.classList.add('vocab-highlight-pulse');
+            }
+          }, 80);
+          return;
+        }
+
+        // Flashcard controls
+        if (e.target.closest('#fcFlipBox') || e.target.closest('#fcFlipBtn')) {
+          state.fcFlipped = !state.fcFlipped;
+          const box = document.getElementById('fcFlipBox');
+          if (box) box.classList.toggle('is-flipped', state.fcFlipped);
+          return;
+        }
+        if (e.target.closest('#fcPrevBtn')) {
+          state.fcIndex -= 1;
+          state.fcFlipped = false;
+          renderFlashcardView();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        if (e.target.closest('#fcNextBtn')) {
+          state.fcIndex += 1;
+          state.fcFlipped = false;
+          renderFlashcardView();
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+
+      // Keyboard shortcuts for flashcard view
+      document.addEventListener('keydown', (e) => {
+        if (state.activeView !== 'flashcard') return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.fcFlipped = !state.fcFlipped;
+          const box = document.getElementById('fcFlipBox');
+          if (box) box.classList.toggle('is-flipped', state.fcFlipped);
+        } else if (e.code === 'ArrowRight') {
+          state.fcIndex += 1;
+          state.fcFlipped = false;
+          renderFlashcardView();
+          if (window.lucide) window.lucide.createIcons();
+        } else if (e.code === 'ArrowLeft') {
+          state.fcIndex -= 1;
+          state.fcFlipped = false;
+          renderFlashcardView();
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
